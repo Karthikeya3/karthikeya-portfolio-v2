@@ -199,7 +199,7 @@
     buttons.forEach(function (button) {
       button.addEventListener("click", function () {
         select(button);
-        if (explorer.classList.contains("contribution-explorer") && matchMedia("(max-width: 734px)").matches) {
+        if ((explorer.classList.contains("contribution-explorer") || explorer.classList.contains("role-explorer")) && matchMedia("(max-width: 734px)").matches) {
           var panel = getPanel(button);
           panel.focus({ preventScroll: true });
           panel.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
@@ -209,6 +209,51 @@
     select(first);
     options.hidden = false;
   });
+
+  /* Work can be explored by company or by responsibility. */
+  var workModes = document.querySelectorAll("[data-work-mode]");
+  var workViews = document.querySelectorAll("[data-work-view]");
+  var setWorkMode = function (mode) {
+    if (!workModes.length) return;
+    workModes.forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.getAttribute("data-work-mode") === mode));
+    });
+    workViews.forEach(function (view) {
+      view.hidden = view.getAttribute("data-work-view") !== mode;
+    });
+    if (mode === "company" && typeof sync === "function") requestAnimationFrame(sync);
+  };
+  if (workModes.length) {
+    workModes.forEach(function (button) {
+      button.addEventListener("click", function () { setWorkMode(button.getAttribute("data-work-mode")); });
+    });
+    document.querySelector(".work-view-switch").hidden = false;
+    setWorkMode("company");
+    document.querySelectorAll("[data-company-target]").forEach(function (button) {
+      button.hidden = false;
+      button.addEventListener("click", function () {
+        var radio = document.getElementById("eng" + button.getAttribute("data-company-target"));
+        if (!radio) return;
+        setWorkMode("company");
+        radio.checked = true;
+        radio.dispatchEvent(new Event("change", { bubbles: true }));
+        var entries = document.querySelectorAll(".picker .entry");
+        var entry = entries[Number(button.getAttribute("data-company-target"))];
+        requestAnimationFrame(function () {
+          if (entry) { entry.setAttribute("tabindex", "-1"); entry.focus({preventScroll:true}); entry.scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"}); }
+        });
+      });
+    });
+    var openRoleHash = function () {
+      if (location.hash.indexOf("#role-") !== 0) return;
+      var match = Array.prototype.filter.call(document.querySelectorAll(".role-choice"), function (button) {
+        return "#" + button.getAttribute("data-brand-target") === location.hash;
+      })[0];
+      if (match) { setWorkMode("roles"); match.click(); }
+    };
+    addEventListener("hashchange", openRoleHash);
+    openRoleHash();
+  }
 
   /* Brand links can point to a chip inside a CSS-selected Work
      entry. Select its company first so the destination exists in
@@ -222,6 +267,7 @@
     var entry = target.closest(".entry");
     var picker = target.closest(".picker");
     if (!entry || !picker) return;
+    setWorkMode("company");
     var entries = picker.querySelector(".entries");
     if (!entries) return;
     var entryList = Array.prototype.filter.call(entries.children, function (item) {

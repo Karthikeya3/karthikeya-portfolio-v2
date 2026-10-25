@@ -618,6 +618,45 @@ ENGAGEMENTS = [
        brands=True),
 ]
 
+# Responsibilities group documented work; these are not formal job titles.
+WORK_ROLES = [
+ ("performance-marketing", "Performance Marketing", "Acquisition, lead quality and campaigns connected to the business.", [("oramas",[2]),("hilo-design",[4]),("smile-guard",[5]),("nilah-collective",[2])]),
+ ("product-management", "Product Management", "Business flows, requirements and product delivery with founders, designers and developers.", [("hilo-design",[0,2]),("smile-guard",[0,1])]),
+ ("project-management", "Project Management", "Scope, timelines, coordination and sequencing work through delivery.", [("oramas",[1,5]),("hilo-design",[0]),("smile-guard",[0,1])]),
+ ("hiring", "Hiring & Team Building", "Building the team and the processes that help people do their work.", [("oramas",[4]),("hilo-design",[6])]),
+ ("business-development", "Business Development", "Pitches, client relationships and carrying new business into delivery.", [("oramas",[0,1])]),
+ ("strategy", "Strategy & Positioning", "Defining the audience, the proposition and where to focus the business.", [("nilah-collective",[1]),("smile-guard",[2,3])]),
+ ("creative-direction", "Creative Direction", "Shaping concepts, shoots and the creative work around the brand.", [("hilo-design",[7]),("oramas",[3]),("smile-guard",[1])]),
+ ("account-management", "Account Management", "Owning client context, scope, timelines and the ongoing relationship.", [("oramas",[1])]),
+ ("delivery-systems", "Delivery Systems & Operations", "Processes, tracking and internal systems that make work repeatable.", [("oramas",[5]),("hilo-design",[0,2])]),
+ ("marketing", "Marketing & Content", "Content production, campaign planning and the work that brings a brand to market.", [("oramas",[3]),("hilo-design",[5]),("smile-guard",[5])]),
+ ("ecommerce", "E-commerce & Websites", "Storefronts and the journey from an enquiry to a purchase or qualified brief.", [("hilo-design",[3]),("nilah-collective",[0])]),
+ ("user-experience", "User Experience & Adoption", "Making software work for the people who need to use it.", [("hilo-design",[1]),("smile-guard",[4])]),
+ ("pricing", "Pricing & Commercial Strategy", "Connecting product plans and positioning to how customers buy.", [("smile-guard",[3]),("nilah-collective",[1])]),
+]
+
+
+def build_work_roles():
+    out = ['<section class="section--tight wrap--wide work-role-view" id="work-role-view" data-work-view="roles" aria-label="Work by role"><div class="role-explorer" data-brand-explorer><div class="role-selector" id="role-directory" data-brand-options hidden aria-label="Choose a role"><p class="eyebrow">Areas of work</p>']
+    for i,(slug,name,desc,items) in enumerate(WORK_ROLES):
+        out.append(f'<button type="button" class="role-choice" data-brand-target="role-{slug}" aria-controls="role-{slug}" aria-pressed="{str(i==0).lower()}"><span>{name}</span><small>{len(items):02d}</small></button>')
+    out.append('</div><div class="role-results">')
+    for slug,name,desc,items in WORK_ROLES:
+        out.append(f'<article class="role-result" id="role-{slug}" data-brand-panel tabindex="-1" aria-labelledby="role-title-{slug}"><div class="role-heading"><p class="eyebrow">By role / {len(items)} '+('companies' if len(items)>1 else 'company')+f'</p><h2 id="role-title-{slug}">{name}</h2><p>{desc}</p></div><div class="role-case-grid">')
+        for case_slug,indices in items:
+            case=CASES[case_slug]
+            idx=next(i for i,e in enumerate(ENGAGEMENTS) if e['slug']==case_slug)
+            when=ENGAGEMENTS[idx]['when']
+            out.append(f'<article class="role-case"><div class="role-company"><span class="brand-orb" aria-hidden="true">{brand_logo(case["name"],case["name"][:2])}</span><div><h3>{html.escape(case["name"])}</h3><p>{html.escape(when)}</p></div></div><ul>')
+            for n in indices:
+                title,body=case['owned'][n]
+                out.append(f'<li><h4>{html.escape(title)}</h4><p>{html.escape(body)}</p></li>')
+            out.append(f'</ul><div class="role-case-actions"><a href="work/{case_slug}.html">Read case study <span aria-hidden="true">↗</span></a><button type="button" data-company-target="{idx}" hidden>View company <span aria-hidden="true">→</span></button></div></article>')
+        out.append('</div><a class="role-return" href="#role-directory">← Choose another role</a></article>')
+    out.append('</div></div></section>')
+    return "\n".join(out)
+
+
 def build_work():
     p = [head("Work — Karthikeya Gadadhasu",
               "The company I helped build and the client programmes I ran through it: "
@@ -626,11 +665,13 @@ def build_work():
     p.append('<main id="main" class="work-page">')
     p.append('<noscript><style>.work-page .entry{display:block!important}.work-page .entry+.entry{margin-top:64px}</style></noscript>')
     p.append("""<section class="hero wrap center" style="padding-bottom:0">
-  <h1 class="headline-xl">Pick a company.</h1>
-  <p class="intro dim measure" style="margin-top:20px">Oramas is the one I helped build; the
-    rest is client work I ran through it. Pick a company, then pick a job.</p>
+  <h1 class="headline-xl">Explore my work.</h1>
+  <p class="intro dim measure" style="margin-top:20px">Start with a company, or explore what I handled across product, growth, marketing and operations.</p>
+  <p class="work-view-note">Oramas is the agency I helped build. The other companies are client work.</p>
 </section>""")
 
+    p.append('<div class="work-view-switch" role="group" aria-label="Browse work by" hidden><button type="button" data-work-mode="company" aria-controls="work-company-view" aria-pressed="true">By company</button><button type="button" data-work-mode="roles" aria-controls="work-role-view" aria-pressed="false">By role</button></div>')
+    p.append('<div id="work-company-view" data-work-view="company" aria-label="Work by company">')
     p.append('<section class="section--tight wrap--wide"><div class="picker">')
     for i, e in enumerate(ENGAGEMENTS):
         chk = " checked" if i == 0 else ""
@@ -694,6 +735,8 @@ def build_work():
   {brands}
 </article>""")
     p.append("</div></div></section>")
+    p.append("</div>")
+    p.append(build_work_roles())
     p.append("</main>")
     p.append(footer())
     p.append(tail(current="work.html"))
