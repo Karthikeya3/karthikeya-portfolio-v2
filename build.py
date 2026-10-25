@@ -538,9 +538,10 @@ def build_home():
     p.append('</div></div><div class="more-brands" id="brand-directory"><div class="more-brands-heading">'
              '<p class="eyebrow">Across the wider portfolio</p>'
              '<h3>And more brands along the way.</h3></div><div class="more-brand-circles">')
-    for name in BRANDS:
+    for name in ["Hilo Design", *BRANDS]:
         mark = "".join(word[0] for word in name.split()[:2]).upper()
-        p.append(f'<div class="brand-directory-item"><a class="small-brand-circle" href="work.html#{brand_id(name)}">'
+        destination = "work/hilo-design.html" if name == "Hilo Design" else f"work.html#{brand_id(name)}"
+        p.append(f'<div class="brand-directory-item"><a class="small-brand-circle" href="{destination}">'
                  f'<span class="brand-orb" aria-hidden="true">{brand_logo(name, mark)}</span>'
                  f'<span class="brand-label">{html.escape(name)}</span></a>'
                  + brand_links(name) + '</div>')
