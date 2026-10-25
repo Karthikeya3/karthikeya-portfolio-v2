@@ -8,6 +8,7 @@ server functions or required environment variables.
 
 - `build.py`: content and shared HTML templates.
 - `assets/css/style.css`: layout, typography, responsive styles and print styles.
+- `assets/css/fonts/`: local Archivo, Inter and Instrument Serif font files.
 - `assets/js/main.js`: theme controls, résumé printing and scroll controls.
 - `assets/img/`: portfolio images.
 
@@ -40,6 +41,9 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
 
 Open <http://127.0.0.1:8765/>. Stop the preview with Control-C. After source
 edits, rebuild and refresh the browser.
+
+The generated pages include a content version on CSS and JavaScript URLs so
+design updates load after rebuilding instead of using an older cached asset.
 
 ## Publish through GitHub and Vercel
 

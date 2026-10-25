@@ -11,9 +11,13 @@ place instead of eight copies drifting apart.
 
 Runs on any Python 3.
 """
-import pathlib, html
+import pathlib, html, hashlib
 
 OUT = pathlib.Path(__file__).parent
+ASSET_VERSION = hashlib.sha256(
+    (OUT / "assets/css/style.css").read_bytes()
+    + (OUT / "assets/js/main.js").read_bytes()
+).hexdigest()[:12]
 
 MAIL = "karthikgadadhasu1@gmail.com"
 PHONE = "+91 63036 93144"
@@ -52,7 +56,7 @@ def head(title, desc, depth=0):
 <meta name="author" content="Karthikeya Gadadhasu">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="{up}assets/css/style.css">
+<link rel="stylesheet" href="{up}assets/css/style.css?v={ASSET_VERSION}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230071E3'/><text x='50' y='71' font-size='58' font-family='-apple-system,SF Pro Display,system-ui,sans-serif' font-weight='600' fill='%23fff' text-anchor='middle'>K</text></svg>">
 </head>
 <body>
@@ -72,7 +76,7 @@ def nav(depth=0, current=None, resume_label="Résumé", resume_print=False):
         end = f'<a class="btn btn--sm" href="{up}resume.html">{resume_label}</a>'
     return f"""<header class="nav">
   <div class="nav__in">
-    <a class="nav__brand" href="{up}index.html">Karthikeya Gadadhasu</a>
+    <a class="nav__brand" href="{up}index.html"><span class="brand-mark" aria-hidden="true">KG</span><span class="brand-name">Karthikeya Gadadhasu</span></a>
     <nav class="nav__links" aria-label="Pages">{"".join(links)}</nav>
     <div class="nav__end">
       <button class="iconbtn" data-theme-toggle aria-label="Switch appearance">{ICON['sun']}</button>
@@ -117,7 +121,7 @@ def footer(depth=0):
 def tail(depth=0, current=None):
     up = "../" * depth
     return (tabbar(depth, current)
-            + f'<script src="{up}assets/js/main.js" defer></script>\n</body>\n</html>\n')
+            + f'<script src="{up}assets/js/main.js?v={ASSET_VERSION}" defer></script>\n</body>\n</html>\n')
 
 
 # ═══════════════════════ small builders ══════════════════════
@@ -295,27 +299,77 @@ def build_home():
               "operating system a make-to-order menswear brand runs on, ₹97L+ of media, and "
               "an agency grown from its first employee to 25+ people.")]
     p.append(nav(current="index.html"))
-    p.append('<main id="main">')
+    p.append('<main id="main" class="home-page">')
 
     # ── 1. the hero ──────────────────────────────────────────
-    p.append(f"""<section class="hero wrap center">
-  <p class="eyebrow">Karthikeya Gadadhasu</p>
-  <h1 class="headline-xl">I take the part of a business nobody owns yet.</h1>
-  <p class="intro dim measure-lg">Product and growth. In two years: the operating system a
-    menswear brand runs on, the ad account that fills it, and the people who work it.</p>
-  <div class="actions">
-    <a class="btn" href="work.html">See the work</a>
-    <a class="link" href="contact.html">Get in touch</a>
+    p.append(f"""<section class="hero home-hero wrap--wide">
+  <div class="hero-copy">
+    <p class="eyebrow">Product · Growth · Operations</p>
+    <h1 class="headline-xl">I take the part of a business <em>nobody owns yet.</em></h1>
+    <p class="intro dim measure-lg">Product and growth. In two years: the operating system a
+      menswear brand runs on, the ad account that fills it, and the people who work it.</p>
+    <div class="actions">
+      <a class="btn" href="work.html">See the work <span aria-hidden="true">↗</span></a>
+      <a class="link" href="contact.html">Get in touch</a>
+    </div>
   </div>
-  <div class="portrait">
-    {pic("karthikeya-portrait", 860, 1075, "Karthikeya Gadadhasu",
-         small=560, sizes="(max-width:480px) 92vw, 420px", lazy=False)}
+  <div class="hero-visual">
+    <figure class="portrait-frame">
+      {pic("karthikeya-portrait", 860, 1075, "Karthikeya Gadadhasu",
+           small=560, sizes="(max-width:734px) 88vw, 42vw", lazy=False)}
+      <figcaption>Karthikeya Gadadhasu <span>Hyderabad, India</span></figcaption>
+    </figure>
+    <span class="portrait-note" aria-hidden="true">Business ×<br>product × growth</span>
   </div>
-  <p class="caption" style="margin-top:14px">Hyderabad, India. Open to work, here or remote.</p>
+  <div class="hero-bottom">
+    <p class="availability"><span aria-hidden="true"></span>Open to work · Hyderabad or remote</p>
+    <p class="hero-disciplines">Business understanding. Product delivery. People.</p>
+  </div>
+</section>""")
+
+    p.append(f"""<section class="selected-work wrap--wide" aria-labelledby="selected-work-title">
+  <div class="section-top">
+    <div>
+      <p class="section-label">01 / Selected work</p>
+      <h2 class="headline-sm" id="selected-work-title">From figuring it out<br>to making it happen.</h2>
+    </div>
+    <a class="link" href="work.html">Explore all work <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="project-grid">
+    <a class="project-card project-card--hilo" href="work/hilo-design.html">
+      <div class="project-media">
+        {pic("hilo-system", 1800, 1125,
+             "Hilo Design's internal platform task view. Client task details are redacted.",
+             small=1200, sizes="(max-width:734px) 92vw, 48vw")}
+        <span class="project-arrow" aria-hidden="true">↗</span>
+      </div>
+      <div class="project-info">
+        <p class="eyebrow">Product &amp; systems · Growth</p>
+        <h3>Hilo Design</h3>
+        <p>The operating system a make-to-order menswear brand runs on.</p>
+        <div class="project-tags"><span>23 modules shipped</span><span>₹97L+ media managed</span></div>
+      </div>
+    </a>
+    <a class="project-card project-card--oramas" href="work/oramas.html">
+      <div class="project-media">
+        {pic("oramas-team", 588, 618,
+             "Five members of the Oramas team in branded shirts, on site at a brand activation",
+             sizes="(max-width:734px) 92vw, 48vw")}
+        <span class="project-arrow" aria-hidden="true">↗</span>
+      </div>
+      <div class="project-info">
+        <p class="eyebrow">Business development · Operations</p>
+        <h3>Oramas</h3>
+        <p>First employee. Business development, delivery systems, and the team behind them.</p>
+        <div class="project-tags"><span>25+ person team</span><span>20+ brands</span></div>
+      </div>
+    </a>
+  </div>
 </section>""")
 
     # ── 2. the statement ─────────────────────────────────────
-    p.append("""<section class="section section--alt"><div class="wrap center">
+    p.append("""<section class="section section--alt story-statement"><div class="wrap center">
+  <p class="section-label">02 / The throughline</p>
   <p class="intro measure-lg">I started the week I left college. Since then I've specified
     and shipped the 23-module platform a menswear brand runs on, managed ₹97L+ of media
     against it, and been the first employee of an agency that is now 25+ people.</p>
@@ -325,8 +379,9 @@ def build_home():
 </div></section>""")
 
     # ── 3. the journey ───────────────────────────────────────
-    p.append("""<section class="section"><div class="wrap">
+    p.append("""<section class="section home-journey"><div class="wrap">
   <div class="center" style="margin-bottom:clamp(20px,3vw,34px)">
+    <p class="section-label">03 / My story</p>
     <h2 class="headline">How I got here.</h2>
   </div>
   <div class="journey">""")
@@ -357,8 +412,9 @@ def build_home():
     p.append("  </div>\n</div></section>")
 
     # ── 4. Oramas, and the brands under it ───────────────────
-    p.append(f"""<section class="section section--alt"><div class="wrap--wide">
+    p.append(f"""<section class="section section--alt home-agency"><div class="wrap--wide">
   <div class="center">
+    <p class="section-label">04 / Building a business</p>
     <p class="eyebrow">Tech and marketing agency</p>
     <h2 class="headline">Oramas</h2>
     <p class="intro dim measure" style="margin-top:16px">Two years later it's a 25+ person
@@ -379,16 +435,18 @@ def build_home():
 </div></section>""")
 
     # ── 5. skills ────────────────────────────────────────────
-    p.append('<section class="section"><div class="wrap">'
+    p.append('<section class="section home-capabilities"><div class="wrap">'
              '<div class="center" style="margin-bottom:clamp(30px,4vw,46px)">'
+             '<p class="section-label">05 / What I bring</p>'
              '<h2 class="headline">What I do.</h2></div>'
              '<div class="skills">' + "".join(
                  f"<div><h3>{html.escape(k)}</h3><p>{html.escape(v)}</p></div>"
                  for k, v in SKILLS) + "</div></div></section>")
 
     # ── 6. the work ──────────────────────────────────────────
-    p.append(f"""<section class="section section--alt"><div class="wrap">
+    p.append(f"""<section class="section section--alt home-platform"><div class="wrap">
   <div class="center">
+    <p class="section-label">06 / Inside the work</p>
     <p class="eyebrow">The work I'm proudest of</p>
     <h2 class="headline">I built the operating system a fashion brand runs on.</h2>
     <p class="intro dim measure-lg" style="margin-top:18px">23 modules, from the first
@@ -414,7 +472,8 @@ def build_home():
 </div></section>""")
 
     # ── 7. contact ───────────────────────────────────────────
-    p.append(f"""<section class="section wrap center">
+    p.append(f"""<section class="section wrap center home-contact">
+  <p class="section-label">07 / Let’s talk</p>
   <h2 class="headline">Need someone to hold the thing that has no owner?</h2>
   <p class="intro dim measure" style="margin-top:18px">Open to full-time work, and to
     consulting where strategy needs to become something that actually ships.</p>
@@ -493,7 +552,7 @@ def build_work():
               "The company I helped build and the client programmes I ran through it: "
               "Oramas, Hilo Design, Smile Guard and Nilah Collective.")]
     p.append(nav(current="work.html"))
-    p.append('<main id="main">')
+    p.append('<main id="main" class="work-page">')
     p.append("""<section class="hero wrap center" style="padding-bottom:0">
   <h1 class="headline-xl">Pick a company.</h1>
   <p class="intro dim measure" style="margin-top:20px">Oramas is the one I helped build; the
@@ -570,7 +629,7 @@ def build_contact():
               "Get in touch with Karthikeya Gadadhasu. Hyderabad, India. Open to full-time "
               "work and consulting engagements.")]
     p.append(nav(current="contact.html"))
-    p.append('<main id="main">')
+    p.append('<main id="main" class="contact-page">')
     p.append(f"""<section class="hero wrap center">
   <h1 class="headline-xl">Need someone to hold the thing that has no owner?</h1>
   <p class="intro dim measure" style="margin-top:20px">Open to full-time work, and to
@@ -845,9 +904,11 @@ CASES = {
 def build_case(slug, c):
     p = [head(c["title"] + " — Karthikeya Gadadhasu", c["desc"], depth=1)]
     p.append(nav(depth=1, current="work.html"))
-    p.append('<main id="main">')
+    p.append('<main id="main" class="case-page">')
 
-    p.append(f"""<section class="hero wrap center">
+    case_number = {"oramas": "01", "hilo-design": "02", "smile-guard": "03", "nilah-collective": "04"}[slug]
+    p.append(f"""<section class="hero case-hero wrap center">
+  <p class="case-index">Selected work / {case_number}</p>
   <p class="eyebrow">{html.escape(c['kicker'])}</p>
   <h1 class="headline-xl">{html.escape(c['name'])}</h1>
   <p class="intro dim measure-lg" style="margin-top:20px">{html.escape(c['lede'])}</p>
@@ -855,6 +916,19 @@ def build_case(slug, c):
     <a class="link" href="../work.html">All work</a>
   </div>
 </section>""")
+
+    if slug == "oramas":
+        p.append('<figure class="case-cover case-cover--oramas wrap--wide">'
+                 + pic("oramas-team", 588, 618,
+                       "Five members of the Oramas team in branded shirts, on site at a brand activation",
+                       depth=1, lazy=False)
+                 + '<figcaption>The Oramas team, on site.</figcaption></figure>')
+    elif slug == "hilo-design":
+        p.append('<figure class="case-cover case-cover--hilo wrap--wide">'
+                 + pic("hilo-system", 1800, 1125,
+                       "The platform's task view, grouped by department. Client task details are redacted.",
+                       depth=1, small=1200, sizes="(max-width:980px) 94vw, 1200px", lazy=False)
+                 + '<figcaption>A live screen. Task names, owners and dates are redacted.</figcaption></figure>')
 
     p.append('<section class="section section--alt"><div class="wrap">'
              + highlights(c["out"]) + "</div></section>")
@@ -915,7 +989,7 @@ def build_resume():
               "Résumé of Karthikeya Gadadhasu. Product, growth, systems and operations. "
               "Hyderabad, India.")]
     p.append(nav(current=None, resume_label="Save as PDF", resume_print=True))
-    p.append('<main id="main"><div class="section wrap"><div class="cv">')
+    p.append('<main id="main" class="resume-page"><div class="section wrap"><div class="cv">')
     p.append(f"""<header style="padding-bottom:clamp(26px,3.4vw,38px)">
   <h1 class="headline">Karthikeya Gadadhasu</h1>
   <p class="intro dim" style="margin-top:12px">Product and systems, growth, operations.</p>

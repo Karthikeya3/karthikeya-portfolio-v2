@@ -10,7 +10,7 @@
 <meta name="author" content="Karthikeya Gadadhasu">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=b360642d07f5">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230071E3'/><text x='50' y='71' font-size='58' font-family='-apple-system,SF Pro Display,system-ui,sans-serif' font-weight='600' fill='%23fff' text-anchor='middle'>K</text></svg>">
 </head>
 <body>
@@ -18,7 +18,7 @@
 
 <header class="nav">
   <div class="nav__in">
-    <a class="nav__brand" href="index.html">Karthikeya Gadadhasu</a>
+    <a class="nav__brand" href="index.html"><span class="brand-mark" aria-hidden="true">KG</span><span class="brand-name">Karthikeya Gadadhasu</span></a>
     <nav class="nav__links" aria-label="Pages"><a href="index.html" aria-current="page">Story</a><a href="work.html">Work</a><a href="contact.html">Contact</a></nav>
     <div class="nav__end">
       <button class="iconbtn" data-theme-toggle aria-label="Switch appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"/></svg></button>
@@ -27,22 +27,67 @@
   </div>
 </header>
 
-<main id="main">
-<section class="hero wrap center">
-  <p class="eyebrow">Karthikeya Gadadhasu</p>
-  <h1 class="headline-xl">I take the part of a business nobody owns yet.</h1>
-  <p class="intro dim measure-lg">Product and growth. In two years: the operating system a
-    menswear brand runs on, the ad account that fills it, and the people who work it.</p>
-  <div class="actions">
-    <a class="btn" href="work.html">See the work</a>
-    <a class="link" href="contact.html">Get in touch</a>
+<main id="main" class="home-page">
+<section class="hero home-hero wrap--wide">
+  <div class="hero-copy">
+    <p class="eyebrow">Product · Growth · Operations</p>
+    <h1 class="headline-xl">I take the part of a business <em>nobody owns yet.</em></h1>
+    <p class="intro dim measure-lg">Product and growth. In two years: the operating system a
+      menswear brand runs on, the ad account that fills it, and the people who work it.</p>
+    <div class="actions">
+      <a class="btn" href="work.html">See the work <span aria-hidden="true">↗</span></a>
+      <a class="link" href="contact.html">Get in touch</a>
+    </div>
   </div>
-  <div class="portrait">
-    <picture><source type="image/avif" srcset="assets/img/karthikeya-portrait-560.avif 560w, assets/img/karthikeya-portrait.avif 860w" sizes="(max-width:480px) 92vw, 420px"><source type="image/webp" srcset="assets/img/karthikeya-portrait-560.webp 560w, assets/img/karthikeya-portrait.webp 860w" sizes="(max-width:480px) 92vw, 420px"><img src="assets/img/karthikeya-portrait.jpg" srcset="assets/img/karthikeya-portrait-560.jpg 560w, assets/img/karthikeya-portrait.jpg 860w" sizes="(max-width:480px) 92vw, 420px" width="860" height="1075" alt="Karthikeya Gadadhasu" decoding="async"></picture>
+  <div class="hero-visual">
+    <figure class="portrait-frame">
+      <picture><source type="image/avif" srcset="assets/img/karthikeya-portrait-560.avif 560w, assets/img/karthikeya-portrait.avif 860w" sizes="(max-width:734px) 88vw, 42vw"><source type="image/webp" srcset="assets/img/karthikeya-portrait-560.webp 560w, assets/img/karthikeya-portrait.webp 860w" sizes="(max-width:734px) 88vw, 42vw"><img src="assets/img/karthikeya-portrait.jpg" srcset="assets/img/karthikeya-portrait-560.jpg 560w, assets/img/karthikeya-portrait.jpg 860w" sizes="(max-width:734px) 88vw, 42vw" width="860" height="1075" alt="Karthikeya Gadadhasu" decoding="async"></picture>
+      <figcaption>Karthikeya Gadadhasu <span>Hyderabad, India</span></figcaption>
+    </figure>
+    <span class="portrait-note" aria-hidden="true">Business ×<br>product × growth</span>
   </div>
-  <p class="caption" style="margin-top:14px">Hyderabad, India. Open to work, here or remote.</p>
+  <div class="hero-bottom">
+    <p class="availability"><span aria-hidden="true"></span>Open to work · Hyderabad or remote</p>
+    <p class="hero-disciplines">Business understanding. Product delivery. People.</p>
+  </div>
 </section>
-<section class="section section--alt"><div class="wrap center">
+<section class="selected-work wrap--wide" aria-labelledby="selected-work-title">
+  <div class="section-top">
+    <div>
+      <p class="section-label">01 / Selected work</p>
+      <h2 class="headline-sm" id="selected-work-title">From figuring it out<br>to making it happen.</h2>
+    </div>
+    <a class="link" href="work.html">Explore all work <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="project-grid">
+    <a class="project-card project-card--hilo" href="work/hilo-design.html">
+      <div class="project-media">
+        <picture><source type="image/avif" srcset="assets/img/hilo-system-1200.avif 1200w, assets/img/hilo-system.avif 1800w" sizes="(max-width:734px) 92vw, 48vw"><source type="image/webp" srcset="assets/img/hilo-system-1200.webp 1200w, assets/img/hilo-system.webp 1800w" sizes="(max-width:734px) 92vw, 48vw"><img src="assets/img/hilo-system.jpg" srcset="assets/img/hilo-system-1200.jpg 1200w, assets/img/hilo-system.jpg 1800w" sizes="(max-width:734px) 92vw, 48vw" width="1800" height="1125" alt="Hilo Design&#x27;s internal platform task view. Client task details are redacted." loading="lazy" decoding="async"></picture>
+        <span class="project-arrow" aria-hidden="true">↗</span>
+      </div>
+      <div class="project-info">
+        <p class="eyebrow">Product &amp; systems · Growth</p>
+        <h3>Hilo Design</h3>
+        <p>The operating system a make-to-order menswear brand runs on.</p>
+        <div class="project-tags"><span>23 modules shipped</span><span>₹97L+ media managed</span></div>
+      </div>
+    </a>
+    <a class="project-card project-card--oramas" href="work/oramas.html">
+      <div class="project-media">
+        <picture><source type="image/avif" srcset="assets/img/oramas-team.avif"><source type="image/webp" srcset="assets/img/oramas-team.webp"><img src="assets/img/oramas-team.jpg" width="588" height="618" alt="Five members of the Oramas team in branded shirts, on site at a brand activation" loading="lazy" decoding="async"></picture>
+        <span class="project-arrow" aria-hidden="true">↗</span>
+      </div>
+      <div class="project-info">
+        <p class="eyebrow">Business development · Operations</p>
+        <h3>Oramas</h3>
+        <p>First employee. Business development, delivery systems, and the team behind them.</p>
+        <div class="project-tags"><span>25+ person team</span><span>20+ brands</span></div>
+      </div>
+    </a>
+  </div>
+</section>
+<section class="section section--alt story-statement"><div class="wrap center">
+  <p class="section-label">02 / The throughline</p>
   <p class="intro measure-lg">I started the week I left college. Since then I've specified
     and shipped the 23-module platform a menswear brand runs on, managed ₹97L+ of media
     against it, and been the first employee of an agency that is now 25+ people.</p>
@@ -50,8 +95,9 @@
     roadmap review, an ad account and a factory in Hyderabad, which is a strange combination
     until you've had to do all three in a week.</p>
 </div></section>
-<section class="section"><div class="wrap">
+<section class="section home-journey"><div class="wrap">
   <div class="center" style="margin-bottom:clamp(20px,3vw,34px)">
+    <p class="section-label">03 / My story</p>
     <h2 class="headline">How I got here.</h2>
   </div>
   <div class="journey">
@@ -60,8 +106,9 @@
 <div class="milestone"><span class="milestone__dot" aria-hidden="true"></span><span class="milestone__year">Late 2024</span><h3>Three months in, a founder started an agency and I was the first person in it.</h3><p>Oramas — content, performance marketing and tech for clients. No SOPs, no delivery systems, no reporting layer. The founders, me, and a lot to prove.</p></div>
   </div>
 </div></section>
-<section class="section section--alt"><div class="wrap--wide">
+<section class="section section--alt home-agency"><div class="wrap--wide">
   <div class="center">
+    <p class="section-label">04 / Building a business</p>
     <p class="eyebrow">Tech and marketing agency</p>
     <h2 class="headline">Oramas</h2>
     <p class="intro dim measure" style="margin-top:16px">Two years later it's a 25+ person
@@ -76,9 +123,10 @@
   </div>
   <div style="margin-top:clamp(30px,4vw,44px)"><div class="collection"><div class="collection__nav" data-coll-nav><button type="button" data-coll-prev aria-label="Scroll left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" data-coll-next aria-label="Scroll right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div><div class="collection__scroll"><a class="coll" href="work/oramas.html"><span class="coll__av" style="--av-bg:color-mix(in srgb, #0071E3 15%, var(--bg-alt))" aria-hidden="true">OR</span><b>Oramas</b></a><a class="coll" href="work/hilo-design.html"><span class="coll__av" style="--av-bg:color-mix(in srgb, #C9852F 15%, var(--bg-alt))" aria-hidden="true">HD</span><b>Hilo Design</b></a><a class="coll" href="work/smile-guard.html"><span class="coll__av" style="--av-bg:color-mix(in srgb, #2BA89A 15%, var(--bg-alt))" aria-hidden="true">SG</span><b>Smile Guard</b></a><a class="coll" href="work/nilah-collective.html"><span class="coll__av" style="--av-bg:color-mix(in srgb, #8E6BD0 15%, var(--bg-alt))" aria-hidden="true">NC</span><b>Nilah Collective</b></a><a class="coll" href="work.html"><span class="coll__av" aria-hidden="true">+16</span><b>16 more brands</b></a></div></div></div>
 </div></section>
-<section class="section"><div class="wrap"><div class="center" style="margin-bottom:clamp(30px,4vw,46px)"><h2 class="headline">What I do.</h2></div><div class="skills"><div><h3>Product and systems</h3><p>Internal platforms and tools, workflow and systems design, product strategy, roadmapping, PRDs and delivery, e-commerce (Shopify), AI-assisted products</p></div><div><h3>Strategy and business</h3><p>Business strategy, growth strategy, go-to-market, pricing and positioning, business development, strategic planning</p></div><div><h3>Growth and marketing</h3><p>Performance marketing, Meta Ads, conversion, campaign and sale calendars, content and social strategy, lead generation and lead quality</p></div><div><h3>Operations and team</h3><p>Team building and management, cross-functional leadership, stakeholder management, hiring, process and SOP design, client and account management</p></div></div></div></section>
-<section class="section section--alt"><div class="wrap">
+<section class="section home-capabilities"><div class="wrap"><div class="center" style="margin-bottom:clamp(30px,4vw,46px)"><p class="section-label">05 / What I bring</p><h2 class="headline">What I do.</h2></div><div class="skills"><div><h3>Product and systems</h3><p>Internal platforms and tools, workflow and systems design, product strategy, roadmapping, PRDs and delivery, e-commerce (Shopify), AI-assisted products</p></div><div><h3>Strategy and business</h3><p>Business strategy, growth strategy, go-to-market, pricing and positioning, business development, strategic planning</p></div><div><h3>Growth and marketing</h3><p>Performance marketing, Meta Ads, conversion, campaign and sale calendars, content and social strategy, lead generation and lead quality</p></div><div><h3>Operations and team</h3><p>Team building and management, cross-functional leadership, stakeholder management, hiring, process and SOP design, client and account management</p></div></div></div></section>
+<section class="section section--alt home-platform"><div class="wrap">
   <div class="center">
+    <p class="section-label">06 / Inside the work</p>
     <p class="eyebrow">The work I'm proudest of</p>
     <h2 class="headline">I built the operating system a fashion brand runs on.</h2>
     <p class="intro dim measure-lg" style="margin-top:18px">23 modules, from the first
@@ -108,7 +156,8 @@
   <p class="pull center" style="margin-top:clamp(44px,5.5vw,66px)">A system nobody opens is a
     system that doesn't exist.</p>
 </div></section>
-<section class="section wrap center">
+<section class="section wrap center home-contact">
+  <p class="section-label">07 / Let’s talk</p>
   <h2 class="headline">Need someone to hold the thing that has no owner?</h2>
   <p class="intro dim measure" style="margin-top:18px">Open to full-time work, and to
     consulting where strategy needs to become something that actually ships.</p>
@@ -135,6 +184,6 @@
 </footer>
 
 <nav class="tabbar" aria-label="Pages"><a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6c-2-1.5-4.4-1.9-7-1.4v12.2c2.6-.5 5-.1 7 1.4 2-1.5 4.4-1.9 7-1.4V5.2c-2.6-.5-5-.1-7 1.4z"/><path d="M12 6.6v12.2"/></svg><span>Story</span></a><a href="work.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3.2" y="7.2" width="17.6" height="12.6" rx="2.4"/><path d="M8.8 7.2V5.9a1.7 1.7 0 0 1 1.7-1.7h3a1.7 1.7 0 0 1 1.7 1.7v1.3"/><path d="M3.2 12.4h17.6"/></svg><span>Work</span></a><a href="resume.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.8 3.4H7.4A2 2 0 0 0 5.4 5.4v13.2a2 2 0 0 0 2 2h9.2a2 2 0 0 0 2-2V8.2z"/><path d="M13.6 3.4v3.9a1 1 0 0 0 1 1h4"/><path d="M8.8 13h6.4M8.8 16.4h4.2"/></svg><span>Résumé</span></a><a href="contact.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2.8" y="5.4" width="18.4" height="13.2" rx="2.4"/><path d="m3.6 7.2 7.3 5.2a2 2 0 0 0 2.2 0l7.3-5.2"/></svg><span>Contact</span></a></nav>
-<script src="assets/js/main.js" defer></script>
+<script src="assets/js/main.js?v=b360642d07f5" defer></script>
 </body>
 </html>
