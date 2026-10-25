@@ -367,6 +367,29 @@ def brand_id(name):
 
 
 
+def build_photo_notes():
+    """Two distinct moments, using responsive versions of the original photos."""
+    return f"""<div class="journey-moments" id="people-and-moments" aria-labelledby="moments-title">
+  <div class="moments-intro"><p class="eyebrow">Beyond the screen</p>
+    <h3 id="moments-title">The people side<br>of the journey.</h3>
+    <p>A few moments from the conversations and events along the way.</p></div>
+  <div class="moments-photos">
+    <figure class="moment-photo moment-photo--speaking">
+      <a href="assets/img/karthikeya-speaking.jpg" target="_blank" rel="noopener" aria-label="Open the full speaking photo in a new tab">
+        {pic("karthikeya-speaking",760,1140,"Karthikeya speaking into a microphone at a BNI Hitech gathering",small=500,sizes="(max-width:734px) 44vw, 260px")}
+      </a>
+      <figcaption><span>In conversation</span><p>Speaking at a BNI Hitech gathering.</p><a href="assets/img/karthikeya-speaking.jpg" target="_blank" rel="noopener">View full photo <span aria-hidden="true">↗</span></a></figcaption>
+    </figure>
+    <figure class="moment-photo moment-photo--award">
+      <a href="assets/img/karthikeya-award.jpg" target="_blank" rel="noopener" aria-label="Open the full award presentation photo in a new tab">
+        {pic("karthikeya-award",596,856,"Karthikeya standing on the right with two people at an award presentation",small=500,sizes="(max-width:734px) 44vw, 260px")}
+      </a>
+      <figcaption><span>A moment on stage</span><p>At an award presentation.</p><a href="assets/img/karthikeya-award.jpg" target="_blank" rel="noopener">View full photo <span aria-hidden="true">↗</span></a></figcaption>
+    </figure>
+  </div>
+</div>"""
+
+
 def build_agency_story():
     stages = [
         ("Win the work", "Business development", "From a conversation to a clear scope.",
@@ -500,7 +523,7 @@ def build_home():
     p.append('</div></div></section>')
 
     # 3. Scroll-enhanced journey; every milestone remains readable without JS.
-    p.append("""<section class="section home-journey flow-journey" id="journey" aria-labelledby="journey-title">
+    p.append(f"""<section class="section home-journey flow-journey" id="journey" aria-labelledby="journey-title">
   <div class="wrap--wide">
     <div class="section-top"><div>
       <p class="section-label">02 / My journey</p>
@@ -532,6 +555,7 @@ def build_home():
         </div>
       </article>
     </div>
+    {build_photo_notes()}
   </div>
 </section>""")
 
