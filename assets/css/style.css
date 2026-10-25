@@ -1299,3 +1299,28 @@
     }
   }
 }
+
+@layer brand-destinations {
+  .brand-links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 18px; }
+  .brand-links a { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 7px 2px; color: var(--link); font-size: 12px; line-height: 1.4; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; }
+  .brand-links a:hover { text-decoration-color: currentColor; }
+  .brand-links a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 3px; }
+  .brand-links a > span { font-size: 13px; }
+  .brand-directory-item { min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .brand-directory-item > .small-brand-circle { width: 100%; flex: 1; justify-content: flex-start; }
+  .brand-directory-item .brand-links { justify-content: center; gap: 0 9px; margin-top: 2px; }
+  .brand-directory-item .brand-links a { font-size: 11px; }
+  .entry > .brand-links, .case-hero > .brand-links { justify-content: center; }
+  .work-brand-directory { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 42px 30px; margin-top: 60px; }
+  .work-brand-directory > li { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 12px 6px; scroll-margin-top: 120px; }
+  .work-brand-directory h3 { font: 500 14px/1.5 var(--sf); text-align: center; margin-top: 18px; color: var(--label); }
+  .work-brand-directory .brand-links { justify-content: center; margin-top: auto; padding-top: 8px; }
+  .work-brand-directory > li:target { outline: 2px solid var(--link); outline-offset: 5px; border-radius: 12px; }
+  @media (max-width: 734px) {
+    .brand-directory-item .brand-links { gap: 0 6px; }
+    .brand-directory-item .brand-links a { min-height: 44px; }
+    .work-brand-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 22px; }
+    .work-brand-directory h3 { font-size: 13px; }
+  }
+  @media print { .brand-links { display: none; } }
+}

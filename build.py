@@ -211,18 +211,20 @@ def shot(depth=0):
 # ══════════════════════════ CONTENT ══════════════════════════
 # Every figure here is one Karthik stated himself. Nothing inferred.
 
-# Canonical names from the supplied list and wordmarks. Two names retain
-# their supplied/current spelling until the user shares their clean logos.
+# Canonical names from the supplied brand list and wordmarks.
 BRANDS = [
- "Etniko", "Ande Silks", "Bhasackar Michales", "Zoh Aesthetic Clinic", "Myzpecz",
- "Athidhi Restaurant (USA)", "Kriya Jewellers", "My Lil One", "N Salon", "NLashes",
+ "Etniko", "Ande Silks", "Bhasker Micheals", "Zoh Aesthetic Clinic", "Myspeczz",
+ "Athidhi Restaurant (USA)", "Kriya Jewellers", "My Lil One", "N Salon", "Nailashes",
  "Reina Multidesigner Store", "Pink Pepper", "Royal Dental", "Whisky Samba",
  "ProVLogic", "Lesinio — The Learning Tree", "Gamology", "Chitralayam Studios",
- "Endaro Mahanubhavulu Women",
+ "Endaro Mahanubhavulu Women", "Raghukula",
 ]
 
 # Original logo files are preserved. The four collage marks are framed in CSS.
 BRAND_LOGOS = {
+ "Hilo Design": "hilo-design.png",
+ "Bhasker Micheals": "bhasker-micheals.png", "Myspeczz": "myspeczz.png",
+ "N Salon": "n-salon.png", "Nailashes": "nailashes.png", "Raghukula": "raghukula.png",
  "Oramas": "oramas.png", "Smile Guard": "smile-guard.png",
  "Nilah Collective": "nilah.png", "Etniko": "etniko.png",
  "Zoh Aesthetic Clinic": "zoh.png", "Athidhi Restaurant (USA)": "athidhi.png",
@@ -235,6 +237,42 @@ BRAND_CROPS = {
  "Kriya Jewellers": "kriya", "Ande Silks": "ande",
  "Reina Multidesigner Store": "reina", "ProVLogic": "provlogic",
 }
+
+# Destinations supplied by the user; campaign/referral parameters removed.
+BRAND_LINKS = {
+ "Hilo Design": {"Website": "https://hilodesign.co/"},
+ "Nilah Collective": {"Website": "https://nilahcollective.com/", "Instagram": "https://www.instagram.com/nilahcollectiveindia/"},
+ "Etniko": {"Instagram": "https://www.instagram.com/etniko.in/"},
+ "Whisky Samba": {"Instagram": "https://www.instagram.com/whiskysamba/"},
+ "Ande Silks": {"Website": "https://andesilk.com/", "Instagram": "https://www.instagram.com/andesilks/"},
+ "Bhasker Micheals": {"Instagram": "https://www.instagram.com/bhaskermichealsofficial/"},
+ "Zoh Aesthetic Clinic": {"Website": "https://zohaestheticclinic.com/", "Instagram": "https://www.instagram.com/zoh_aestheticclinic/"},
+ "Myspeczz": {"Instagram": "https://www.instagram.com/myspeczz/"},
+ "Athidhi Restaurant (USA)": {"Instagram": "https://www.instagram.com/athidhinj/"},
+ "Kriya Jewellers": {"Instagram": "https://www.instagram.com/kriyajewellers/"},
+ "My Lil One": {"Website": "https://www.mylilone.in/collections/all", "Instagram": "https://www.instagram.com/mylilone.in/"},
+ "N Salon": {"Instagram": "https://www.instagram.com/nsalon_kokapet/"},
+ "Nailashes": {"Instagram": "https://www.instagram.com/nailashes_kokapet/"},
+ "Reina Multidesigner Store": {"Website": "https://reina.co.in/", "Instagram": "https://www.instagram.com/reina.hyd/"},
+ "Pink Pepper": {"Instagram": "https://www.instagram.com/pinkpepper_simplify_cooking/"},
+ "Royal Dental": {"Website": "https://royalimplant.com/", "Instagram": "https://www.instagram.com/royaldentalclinics/"},
+ "ProVLogic": {"Website": "https://provlogic.com/", "Instagram": "https://www.instagram.com/provlogic/"},
+ "Gamology": {"Website": "https://gamology.in/", "Instagram": "https://www.instagram.com/gamology.in/"},
+ "Lesinio — The Learning Tree": {"Website": "https://www.lesinio.com/", "Instagram": "https://www.instagram.com/lesiniolearningtree/"},
+}
+
+def brand_links(name):
+    destinations = BRAND_LINKS.get(name, {})
+    if not destinations:
+        return ""
+    links = []
+    for label, url in destinations.items():
+        accessible = (f"Visit {name} website" if label == "Website" else f"{name} on Instagram") + " (opens in a new tab)"
+        links.append(f'<a href="{html.escape(url, quote=True)}" target="_blank" '
+                     f'rel="noopener noreferrer" aria-label="{html.escape(accessible, quote=True)}">'
+                     f'{label} <span aria-hidden="true">↗</span></a>')
+    return (f'<div class="brand-links" role="group" aria-label="{html.escape(name, quote=True)} links">'
+            + "".join(links) + '</div>')
 
 def brand_logo(name, fallback, depth=0):
     """Decorative logo paired with the visible, accessible brand name."""
@@ -495,15 +533,17 @@ def build_home():
                  + chips([case["owned"][i][0] for i in owned_indices])
                  + highlights(engagement["out"][:3])
                  + f'<a class="link" href="work/{slug}.html">Explore {html.escape(case["name"])} <span aria-hidden="true">↗</span></a>'
+                 + brand_links(case['name'])
                  + f'</div>{visual}</article>')
     p.append('</div></div><div class="more-brands" id="brand-directory"><div class="more-brands-heading">'
              '<p class="eyebrow">Across the wider portfolio</p>'
              '<h3>And more brands along the way.</h3></div><div class="more-brand-circles">')
     for name in BRANDS:
         mark = "".join(word[0] for word in name.split()[:2]).upper()
-        p.append(f'<a class="small-brand-circle" href="work.html#{brand_id(name)}">'
+        p.append(f'<div class="brand-directory-item"><a class="small-brand-circle" href="work.html#{brand_id(name)}">'
                  f'<span class="brand-orb" aria-hidden="true">{brand_logo(name, mark)}</span>'
-                 f'<span class="brand-label">{html.escape(name)}</span></a>')
+                 f'<span class="brand-label">{html.escape(name)}</span></a>'
+                 + brand_links(name) + '</div>')
     p.append('</div></div></div></section>')
 
     # 6. An explicit end to the story, with real contact details.
@@ -627,9 +667,13 @@ def build_work():
               if e.get("href") else "")
         brands = ""
         if e.get("brands"):
-            brands = ('<ul class="chips" style="margin-top:30px;justify-content:center" '
-                      'aria-label="Other brands">'
-                      + "".join(f'<li id="{brand_id(b)}">{html.escape(b)}</li>' for b in BRANDS) + "</ul>")
+            brand_items = []
+            for name in BRANDS:
+                mark = "".join(word[0] for word in name.split()[:2]).upper()
+                brand_items.append(f'<li id="{brand_id(name)}"><span class="brand-orb" aria-hidden="true">'
+                                   + brand_logo(name, mark) + f'</span><h3>{html.escape(name)}</h3>'
+                                   + brand_links(name) + '</li>')
+            brands = '<ul class="work-brand-directory" aria-label="Other brands">' + "".join(brand_items) + '</ul>'
 
         radios, chipels, details = [], [], []
         for j, (t, body) in enumerate(jobs):
@@ -654,6 +698,7 @@ def build_work():
     <div class="jobdetails">{"".join(details)}</div>
   </div>
   <div class="actions center" style="margin-top:clamp(26px,3.4vw,38px)">{go}</div>
+{brand_links(e["name"])}
   {brands}
 </article>""")
     p.append("</div></div></section>")
@@ -955,6 +1000,7 @@ def build_case(slug, c):
   <div class="actions" style="margin-top:24px">
     <a class="link" href="../work.html">All work</a>
   </div>
+{brand_links(c["name"])}
 </section>""")
 
     if slug == "oramas":
