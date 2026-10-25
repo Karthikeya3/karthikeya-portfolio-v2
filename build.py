@@ -619,7 +619,7 @@ ENGAGEMENTS = [
 ]
 
 # Responsibilities group documented work; these are not formal job titles.
-WORK_ROLES = [
+WORK_RESPONSIBILITIES = [
  ("performance-marketing", "Performance Marketing", "Acquisition, lead quality and campaigns connected to the business.", [("oramas",[2]),("hilo-design",[4]),("smile-guard",[5]),("nilah-collective",[2])]),
  ("product-management", "Product Management", "Business flows, requirements and product delivery with founders, designers and developers.", [("hilo-design",[0,2]),("smile-guard",[0,1])]),
  ("project-management", "Project Management", "Scope, timelines, coordination and sequencing work through delivery.", [("oramas",[1,5]),("hilo-design",[0]),("smile-guard",[0,1])]),
@@ -636,13 +636,40 @@ WORK_ROLES = [
 ]
 
 
+WORK_GROUPS = [
+ ("product-projects", "Product & Projects", "From understanding the business to coordinating the product and making it usable.", ["product-management", "project-management", "ecommerce", "user-experience"], ["Product management", "Project management", "User experience & adoption", "Websites & e-commerce"]),
+ ("growth-marketing", "Growth & Marketing", "Campaigns, content and creative work connected to acquisition and growth.", ["performance-marketing", "marketing", "creative-direction"], ["Performance marketing", "Content", "Campaigns", "Creative direction"]),
+ ("business-clients", "Business & Clients", "Winning work and owning the relationship as it moves into delivery.", ["business-development", "account-management"], ["Business development", "Account management"]),
+ ("strategy-commercial", "Strategy & Commercial", "Choosing the audience, the positioning and how the business earns.", ["strategy", "pricing"], ["Positioning", "Growth strategy", "Pricing"]),
+ ("people-hiring", "People & Hiring", "Building teams around the work the business needs to deliver.", ["hiring"], ["Recruitment", "Onboarding", "Team building"]),
+ ("systems-operations", "Systems & Operations", "Making day-to-day work visible, repeatable and easier to coordinate.", ["delivery-systems"], ["SOPs", "Tracking", "Reporting", "Delivery systems"]),
+]
+
+
+def grouped_work():
+    responsibilities = {row[0]:row[3] for row in WORK_RESPONSIBILITIES}
+    for slug,name,description,members,labels in WORK_GROUPS:
+        companies = {}
+        for member in members:
+            for company,indices in responsibilities[member]:
+                selected = companies.setdefault(company, [])
+                for index in indices:
+                    if index not in selected:
+                        selected.append(index)
+        yield slug,name,description,list(companies.items())
+
+
+WORK_ROLES = list(grouped_work())
+WORK_GROUP_LABELS = {row[0]:row[4] for row in WORK_GROUPS}
+
+
 def build_work_roles():
-    out = ['<section class="section--tight wrap--wide work-role-view" id="work-role-view" data-work-view="roles" aria-label="Work by role"><div class="role-explorer" data-brand-explorer><div class="role-selector" id="role-directory" data-brand-options hidden aria-label="Choose a role"><p class="eyebrow">Areas of work</p>']
+    out = ['<section class="section--tight wrap--wide work-role-view" id="work-role-view" data-work-view="roles" aria-label="Work by responsibility"><div class="role-explorer" data-brand-explorer><div class="role-selector" id="role-directory" data-brand-options hidden aria-label="Choose a responsibility group"><p class="eyebrow">Six areas of work</p>']
     for i,(slug,name,desc,items) in enumerate(WORK_ROLES):
         out.append(f'<button type="button" class="role-choice" data-brand-target="role-{slug}" aria-controls="role-{slug}" aria-pressed="{str(i==0).lower()}"><span>{name}</span><small>{len(items):02d}</small></button>')
     out.append('</div><div class="role-results">')
     for slug,name,desc,items in WORK_ROLES:
-        out.append(f'<article class="role-result" id="role-{slug}" data-brand-panel tabindex="-1" aria-labelledby="role-title-{slug}"><div class="role-heading"><p class="eyebrow">By role / {len(items)} '+('companies' if len(items)>1 else 'company')+f'</p><h2 id="role-title-{slug}">{name}</h2><p>{desc}</p></div><div class="role-case-grid">')
+        out.append(f'<article class="role-result" id="role-{slug}" data-brand-panel tabindex="-1" aria-labelledby="role-title-{slug}"><div class="role-heading"><p class="eyebrow">By responsibility / {len(items)} '+('companies' if len(items)>1 else 'company')+f'</p><h2 id="role-title-{slug}">{name}</h2><p>{desc}</p></div>' + chips(WORK_GROUP_LABELS[slug]).replace('class="chips"', 'class="chips role-scope-tags"') + '<div class="role-case-grid">')
         for case_slug,indices in items:
             case=CASES[case_slug]
             idx=next(i for i,e in enumerate(ENGAGEMENTS) if e['slug']==case_slug)
@@ -652,7 +679,7 @@ def build_work_roles():
                 title,body=case['owned'][n]
                 out.append(f'<li><h4>{html.escape(title)}</h4><p>{html.escape(body)}</p></li>')
             out.append(f'</ul><div class="role-case-actions"><a href="work/{case_slug}.html">Read case study <span aria-hidden="true">↗</span></a><button type="button" data-company-target="{idx}" hidden>View company <span aria-hidden="true">→</span></button></div></article>')
-        out.append('</div><a class="role-return" href="#role-directory">← Choose another role</a></article>')
+        out.append('</div><a class="role-return" href="#role-directory">← Choose another group</a></article>')
     out.append('</div></div></section>')
     return "\n".join(out)
 
@@ -670,7 +697,7 @@ def build_work():
   <p class="work-view-note">Oramas is the agency I helped build. The other companies are client work.</p>
 </section>""")
 
-    p.append('<div class="work-view-switch" role="group" aria-label="Browse work by" hidden><button type="button" data-work-mode="company" aria-controls="work-company-view" aria-pressed="true">By company</button><button type="button" data-work-mode="roles" aria-controls="work-role-view" aria-pressed="false">By role</button></div>')
+    p.append('<div class="work-view-switch" role="group" aria-label="Browse work by" hidden><button type="button" data-work-mode="company" aria-controls="work-company-view" aria-pressed="true">By company</button><button type="button" data-work-mode="roles" aria-controls="work-role-view" aria-pressed="false">By responsibility</button></div>')
     p.append('<div id="work-company-view" data-work-view="company" aria-label="Work by company">')
     p.append('<section class="section--tight wrap--wide"><div class="picker">')
     for i, e in enumerate(ENGAGEMENTS):

@@ -246,8 +246,18 @@
     });
     var openRoleHash = function () {
       if (location.hash.indexOf("#role-") !== 0) return;
+      var aliases = {
+        "product-management":"product-projects", "project-management":"product-projects",
+        "ecommerce":"product-projects", "user-experience":"product-projects",
+        "performance-marketing":"growth-marketing", "marketing":"growth-marketing", "creative-direction":"growth-marketing",
+        "business-development":"business-clients", "account-management":"business-clients",
+        "strategy":"strategy-commercial", "pricing":"strategy-commercial",
+        "hiring":"people-hiring", "delivery-systems":"systems-operations"
+      };
+      var requested = location.hash.slice(6);
+      var destination = "#role-" + (aliases[requested] || requested);
       var match = Array.prototype.filter.call(document.querySelectorAll(".role-choice"), function (button) {
-        return "#" + button.getAttribute("data-brand-target") === location.hash;
+        return "#" + button.getAttribute("data-brand-target") === destination;
       })[0];
       if (match) { setWorkMode("roles"); match.click(); }
     };

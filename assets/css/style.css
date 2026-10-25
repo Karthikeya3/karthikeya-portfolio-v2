@@ -1497,3 +1497,9 @@
   .work-page > .hero .intro { font-size: 18px; max-width: 50ch; }
   @media(max-width:734px) { .work-page > .hero { padding-top: 40px; } }
 }
+
+@layer work-role-browsing {
+  .role-scope-tags { margin-top: 23px; gap: 8px; }
+  .role-scope-tags li { border: 1px solid var(--separator); background: var(--bg-tile); font-size: 11px; padding: 7px 10px; border-radius: 5px; }
+  @media(max-width:420px) { .work-view-switch button { padding-inline: 17px; font-size: 12px; } }
+}
