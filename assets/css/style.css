@@ -1267,3 +1267,35 @@
     }
   }
 }
+
+/* Supplied wordmarks retain their original proportions and artwork. */
+@layer brand-assets {
+  .brand-logo { display: grid; place-items: center; width: 100%; height: 100%; min-width: 0; padding: 5px; overflow: hidden; background: #fff; border-radius: inherit; }
+  .brand-logo img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+  .brand-logo:has(.brand-logo-crop) { padding: 0; }
+  .brand-logo:has(.brand-logo-crop--provlogic) { padding: 12%; }
+  .brand-logo-crop { display: block; width: 100%; aspect-ratio: 1; background-image: url('../img/brands/brand-sheet.png'); background-repeat: no-repeat; }
+  .brand-logo-crop--kriya { background-size: 454.76190% 214.55026%; background-position: 0% 0%; }
+  .brand-logo-crop--provlogic { background-size: 454.76190% 214.55026%; background-position: 0% 100%; }
+  .brand-logo-crop--ande { background-size: 460.85791% 217.42627%; background-position: 34.47251% 100%; }
+  .brand-logo-crop--reina { background-size: 477.5% 225.27778%; background-position: 66.00442% 99.11308%; }
+  @media screen {
+    .brand-orb:has(.brand-logo) { padding: 0; background: #fff; }
+    .brand-origin > span { width: 86px; height: 86px; padding: 5px; background: #fff; border: 1px solid var(--separator); }
+    .brand-panel-mark:has(.brand-logo) { width: 220px; height: 220px; border-radius: 18px; background: #fff; padding: 16px; }
+    .brand-panel-mark .brand-logo { padding: 0; border-radius: 0; }
+    .more-brands { scroll-margin-top: 110px; }
+    .small-brand-circle .brand-orb { width: 88px; height: 88px; }
+    .small-brand-circle .brand-label { max-width: 18ch; font-size: 11px; }
+    .coll__av > .brand-logo { position: absolute; inset: 0; }
+    @media (max-width: 734px) {
+      .more-brand-circles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .small-brand-circle .brand-orb { width: 78px; height: 78px; }
+    }
+    @media (max-width: 420px) {
+      .small-brand-circle .brand-orb { width: 72px; height: 72px; }
+      .small-brand-circle .brand-label { font-size: 11px; }
+      .brand-panel-mark:has(.brand-logo) { width: 185px; height: 185px; }
+    }
+  }
+}

@@ -11,7 +11,7 @@ place instead of eight copies drifting apart.
 
 Runs on any Python 3.
 """
-import pathlib, html, hashlib
+import pathlib, html, hashlib, re
 
 OUT = pathlib.Path(__file__).parent
 ASSET_VERSION = hashlib.sha256(
@@ -211,11 +211,42 @@ def shot(depth=0):
 # ══════════════════════════ CONTENT ══════════════════════════
 # Every figure here is one Karthik stated himself. Nothing inferred.
 
+# Canonical names from the supplied list and wordmarks. Two names retain
+# their supplied/current spelling until the user shares their clean logos.
 BRANDS = [
- "Mylilone", "Myzpecz", "Zoh Aesthetics", "Etinko", "N Salon", "NLashes",
- "Diteyy", "Descent Perfumes", "Pink Pepper Spices", "Reina Multidesigner",
- "Kriya Jewellery", "Athidi", "EMW Events", "Lesino",
+ "Etniko", "Ande Silks", "Bhasackar Michales", "Zoh Aesthetic Clinic", "Myzpecz",
+ "Athidhi Restaurant (USA)", "Kriya Jewellers", "My Lil One", "N Salon", "NLashes",
+ "Reina Multidesigner Store", "Pink Pepper", "Royal Dental", "Whisky Samba",
+ "ProVLogic", "Lesinio — The Learning Tree", "Gamology", "Chitralayam Studios",
+ "Endaro Mahanubhavulu Women",
 ]
+
+# Original logo files are preserved. The four collage marks are framed in CSS.
+BRAND_LOGOS = {
+ "Oramas": "oramas.png", "Smile Guard": "smile-guard.png",
+ "Nilah Collective": "nilah.png", "Etniko": "etniko.png",
+ "Zoh Aesthetic Clinic": "zoh.png", "Athidhi Restaurant (USA)": "athidhi.png",
+ "My Lil One": "my-lil-one.png", "Pink Pepper": "pink-pepper.png",
+ "Royal Dental": "royal-dental.png", "Whisky Samba": "whisky-samba.png",
+ "Lesinio — The Learning Tree": "lesinio.png", "Gamology": "gamology.png",
+ "Chitralayam Studios": "chitralayam.png", "Endaro Mahanubhavulu Women": "emw.png",
+}
+BRAND_CROPS = {
+ "Kriya Jewellers": "kriya", "Ande Silks": "ande",
+ "Reina Multidesigner Store": "reina", "ProVLogic": "provlogic",
+}
+
+def brand_logo(name, fallback, depth=0):
+    """Decorative logo paired with the visible, accessible brand name."""
+    if name in BRAND_LOGOS:
+        path = "../" * depth + "assets/img/brands/" + BRAND_LOGOS[name]
+        return (f'<span class="brand-logo"><img src="{path}" alt="" '
+                'loading="lazy" decoding="async"></span>')
+    if name in BRAND_CROPS:
+        return (f'<span class="brand-logo"><span class="brand-logo-crop '
+                f'brand-logo-crop--{BRAND_CROPS[name]}"></span></span>')
+    return html.escape(fallback)
+
 
 MODULES_23 = [
  "Catalogue V2", "Design Catalogue", "Collections", "Fabrics", "Masters",
@@ -294,7 +325,7 @@ def circles(items, depth=0):
 
 def brand_id(name):
     """Stable anchors shared by the home brand circles and the work listing."""
-    return "brand-" + "-".join(name.lower().split())
+    return "brand-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
 # ═══════════════════════════ HOME ════════════════════════════
@@ -425,9 +456,9 @@ def build_home():
     p.append('</div></div></section>')
 
     # 5. Accessible circular brand picker, with readable panels as the default.
-    p.append("""<section class="section home-brands" id="brands" aria-labelledby="brands-title">
+    p.append(f"""<section class="section home-brands" id="brands" aria-labelledby="brands-title">
   <div class="wrap--wide">
-    <div class="brand-origin" aria-label="Brand work through Oramas"><span aria-hidden="true">OR</span><small>Oramas</small></div>
+    <div class="brand-origin" aria-label="Brand work through Oramas"><span aria-hidden="true">{brand_logo("Oramas", "OR")}</span><small>Oramas</small></div>
     <div class="section-top"><div>
       <p class="section-label">04 / The brand work</p>
       <h2 class="headline-sm" id="brands-title">Different brands.<br>The same habit of taking ownership.</h2>
@@ -443,7 +474,7 @@ def build_home():
         case = CASES[slug]
         p.append(f'<button class="brand-option brand-option--{tone}" type="button" data-brand-target="{panel_id}" '
                  f'aria-controls="{panel_id}" aria-pressed="{"true" if index == 0 else "false"}">'
-                 f'<span class="brand-orb" aria-hidden="true">{mark}</span><span class="brand-label">{html.escape(case["name"])}</span></button>')
+                 f'<span class="brand-orb" aria-hidden="true">{brand_logo(case["name"], mark)}</span><span class="brand-label">{html.escape(case["name"])}</span></button>')
     p.append('</div><noscript><p class="brand-fallback-links">Jump to: <a href="#brand-hilo">Hilo Design</a> · '
              '<a href="#brand-smile">Smile Guard</a> · <a href="#brand-nilah">Nilah Collective</a></p></noscript>'
              '<div class="brand-panels">')
@@ -455,7 +486,7 @@ def build_home():
                       "Hilo Design’s internal platform. Client task details are redacted.",
                       small=1200, sizes="(max-width:734px) 90vw, 46vw") + '</div>')
         else:
-            visual = f'<div class="brand-panel-visual"><div class="brand-panel-mark" aria-hidden="true">{mark}</div></div>'
+            visual = f'<div class="brand-panel-visual"><div class="brand-panel-mark" aria-hidden="true">{brand_logo(case["name"], mark)}</div></div>'
         p.append(f'<article class="brand-panel brand-panel--{tone}" id="{panel_id}" data-brand-panel '
                  f'aria-labelledby="{panel_id}-title"><div class="brand-panel-copy">'
                  f'<p class="eyebrow">{html.escape(case["kicker"])}</p>'
@@ -465,13 +496,13 @@ def build_home():
                  + highlights(engagement["out"][:3])
                  + f'<a class="link" href="work/{slug}.html">Explore {html.escape(case["name"])} <span aria-hidden="true">↗</span></a>'
                  + f'</div>{visual}</article>')
-    p.append('</div></div><div class="more-brands"><div class="more-brands-heading">'
+    p.append('</div></div><div class="more-brands" id="brand-directory"><div class="more-brands-heading">'
              '<p class="eyebrow">Across the wider portfolio</p>'
              '<h3>And more brands along the way.</h3></div><div class="more-brand-circles">')
     for name in BRANDS:
         mark = "".join(word[0] for word in name.split()[:2]).upper()
         p.append(f'<a class="small-brand-circle" href="work.html#{brand_id(name)}">'
-                 f'<span class="brand-orb" aria-hidden="true">{html.escape(mark)}</span>'
+                 f'<span class="brand-orb" aria-hidden="true">{brand_logo(name, mark)}</span>'
                  f'<span class="brand-label">{html.escape(name)}</span></a>')
     p.append('</div></div></div></section>')
 
@@ -534,11 +565,11 @@ ENGAGEMENTS = [
             "the buyer who places one order worth a hundred of the others.",
        out=[("₹3L", "Ad budget"), ("₹1 Cr+", "Revenue generated"),
             ("B2B", "Where the volume sat")]),
-  dict(slug=None, name="16 more brands", mark="+16", tint=None,
+  dict(slug=None, name=f"{len(BRANDS)} more brands", mark=f"+{len(BRANDS)}", tint=None,
        sector="Across the book", when="2024 — 2026", href=None, tile="",
        line="The rest of the portfolio I ran through Oramas, across healthcare, beauty, "
             "jewellery, food, events and retail.",
-       out=[("16", "Additional brands"), ("100+", "Pitched in total"),
+       out=[(str(len(BRANDS)), "Additional brands"), ("100+", "Pitched in total"),
             ("20+", "Accounts managed")],
        jobs=[("Growth strategy",
               "Where each brand should compete, what it should be known for, and which lever "
@@ -585,7 +616,7 @@ def build_work():
         tint = (f' style="--av-bg:color-mix(in srgb, {e["tint"]} 15%, var(--bg-alt))"'
                 if e.get("tint") else "")
         p.append(f'<label class="coll" for="eng{i}">'
-                 f'<span class="coll__av"{tint} aria-hidden="true">{html.escape(e["mark"])}</span>'
+                 f'<span class="coll__av"{tint} aria-hidden="true">{brand_logo(e["name"], e["mark"])}</span>'
                  f'<b>{html.escape(e["name"])}</b></label>')
     p.append("</div></div>")
 
@@ -1077,13 +1108,10 @@ platforms, e-commerce, performance marketing, business development, hiring and o
         p.append(f'<div class="era"><div class="era__when">{html.escape(w)}</div>'
                  f'<div><h3>{html.escape(n)}</h3><ul>'
                  + "".join(f"<li>{html.escape(b)}</li>" for b in bul) + "</ul></div></div>")
-    p.append("""<div class="era">
-  <div class="era__when">16+ brands</div>
+    p.append(f"""<div class="era">
+  <div class="era__when">{len(BRANDS)} brands</div>
   <div><h3>Additional client portfolio</h3>
-  <p class="body-sm dim">Zoh Aesthetics (clinic lead generation), Mylilone, Myzpecz, Etinko,
-  N Salon, NLashes, Diteyy, Descent Perfumes, Pink Pepper Spices, Reina Multidesigner Store,
-  Kriya Jewellery, Athidi, EMW Events, Lesino Private Limited, plus a restaurant brand for
-  website, SEO and branding.</p></div></div></section>""")
+  <p class="body-sm dim">{html.escape(", ".join(BRANDS))}.</p></div></div></section>""")
 
     p.append("""<section><h2>Key achievements</h2><ul class="bullets">
 <li>Specified and shipped a 23-module internal platform that a premium make-to-order menswear brand now runs on.</li>
