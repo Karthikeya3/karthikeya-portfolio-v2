@@ -1329,3 +1329,105 @@
   /* Enlarge the supplied wordmark within its original white margin. */
   .brand-logo img[src$="hilo-design-wordmark.png"] { transform: scale(1.8); }
 }
+
+@layer contribution-story {
+  .agency-intro { display: grid; grid-template-columns: 1fr 280px; gap: 80px; align-items: center; margin: 40px 0 48px; }
+  .agency-intro > div > p:not(.eyebrow) { font-size: 19px; line-height: 1.7; max-width: 55ch; color: #d4dcd2; margin-top: 20px; }
+  .agency-intro > div > p.agency-instruction { font-size: 13px; color: #edb28d; }
+  .agency-intro figure picture { border-radius: 12px; overflow: hidden; }
+  .agency-intro img { width: 100%; height: 200px; object-fit: cover; object-position: center 35%; }
+  .agency-intro figcaption { color: #c9d0c4; font-size: 11px; }
+  .agency-stages { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+  .agency-stage { display: flex; align-items: center; gap: 15px; padding: 22px; border: 1px solid #6a7c70; border-radius: 8px; color: #d4dcd2; text-align: left; transition: background .2s, border-color .2s; }
+  .agency-stage > span { font: 12px var(--sf-mono); }
+  .agency-stage b { font: 500 18px var(--display); }
+  .agency-stage > span:last-child { margin-left: auto; font-size: 19px; }
+  .agency-stage[aria-pressed="true"] { color: #263c32; background: #edb28d; border-color: #edb28d; }
+  .agency-stage:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  .agency-panel { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); border: 1px solid #6a7c70; border-radius: 12px; margin-top: 22px; overflow: hidden; }
+  .agency-diagram { padding: 40px; background: #24382f; }
+  .agency-diagram > .eyebrow { font-size: 11px; }
+  .agency-nodes { list-style: none; display: flex; flex-direction: column; gap: 24px; margin-top: 30px; max-width: 340px; }
+  .agency-nodes li { position: relative; display: flex; align-items: center; gap: 18px; padding: 17px 20px; border: 1px solid #738579; border-radius: 7px; color: #f2f1e6; background: #30483b; }
+  .agency-nodes li + li::before { content: "↓"; position: absolute; left: 28px; bottom: calc(100% + 3px); font-size: 17px; color: #edb28d; }
+  .node-index { font: 11px var(--sf-mono); color: #edb28d; }
+  .agency-nodes strong { font: 500 17px var(--display); }
+  .agency-proof { display: flex; align-items: baseline; gap: 18px; margin-top: 35px; }
+  .agency-proof b { font: 500 45px var(--display); letter-spacing: -.05em; color: #edb28d; }
+  .agency-proof > span { font-size: 12px; line-height: 1.5; max-width: 18ch; }
+  .agency-detail { padding: 40px; align-self: center; }
+  .agency-detail > .eyebrow { font-size: 11px; }
+  .agency-detail h3 { font: 500 clamp(27px,3vw,38px)/1.15 var(--display); letter-spacing: -.04em; margin-top: 20px; }
+  .agency-detail > p:not(.eyebrow) { font-size: 15px; color: #d4dcd2; line-height: 1.8; margin-top: 23px; }
+  .agency-detail ul { list-style: none; margin-top: 25px; }
+  .agency-detail li { font-size: 13px; color: #d4dcd2; padding: 12px 0; border-top: 1px solid #63756a; }
+  .agency-detail li::before { content: "↗"; color: #edb28d; margin-right: 12px; }
+  .agency-outcomes { margin-top: 50px; }
+  .agency-outcomes > p { color: #edb28d; font-size: 12px; margin-bottom: 24px; }
+  .agency-outcomes .highlights b { color: #f2f1e6; }
+  .agency-outcomes .highlights span { color: #d4dcd2; }
+  .agency-note { font-size: 11px; line-height: 1.7; color: #c9d0c4; margin-top: 27px; max-width: 85ch; }
+  .contribution-explorer { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 48px; align-items: start; margin-top: 50px; }
+  .directory-options { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 24px 16px; scroll-margin-top: 120px; }
+  .directory-brand { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px 3px; border-radius: 8px; min-width: 0; }
+  .directory-brand .brand-orb { width: 76px; height: 76px; }
+  .directory-brand .brand-label { font-size: 11px; line-height: 1.5; }
+  .directory-brand[aria-pressed="true"] { background: var(--bg-alt); }
+  .directory-brand[aria-pressed="true"] .brand-orb { outline: 2px solid var(--link); box-shadow: 0 0 0 4px color-mix(in srgb,var(--link) 12%,transparent); }
+  .directory-brand[aria-pressed="true"] .brand-label { color: var(--link); }
+  .directory-brand:hover .brand-orb { transform: translateY(-3px); }
+  .directory-brand:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+  .contribution-panels { min-width: 0; position: sticky; top: 110px; max-height: calc(100svh - 130px); overflow-y: auto; border-radius: 15px; scrollbar-width: thin; scrollbar-color: var(--separator) transparent; }
+  .contribution-panel { background: var(--bg-tile); border: 1px solid var(--separator); border-radius: 15px; padding: 28px; scroll-margin-top: 110px; }
+  .contribution-panel:not([hidden]) + .contribution-panel:not([hidden]) { margin-top: 22px; }
+  .contribution-heading { display: flex; align-items: center; gap: 20px; }
+  .contribution-heading .brand-orb { width: 70px; height: 70px; }
+  .contribution-heading .eyebrow { font-size: 10px; color: var(--link); }
+  .contribution-heading h3 { font: 500 28px/1.15 var(--display); letter-spacing: -.045em; margin-top: 10px; }
+  .contribution-summary { margin-top: 25px; font-size: 14px; line-height: 1.8; color: var(--label-2); }
+  .contribution-work { list-style: none; margin: 24px 0; }
+  .contribution-work li { border-top: 1px solid var(--separator); padding: 17px 0; }
+  .contribution-work h4, .contribution-invite h4 { font-size: 14px; font-weight: 600; }
+  .contribution-work p, .contribution-invite p { margin-top: 9px; font-size: 12px; line-height: 1.8; color: var(--label-2); }
+  .contribution-panel > .link, .contribution-invite .link { font-size: 12px; }
+  .contribution-invite { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--separator); }
+  .contribution-invite .link { margin-top: 20px; }
+  .contribution-destinations { border-top: 1px solid var(--separator); margin-top: 28px; padding-top: 22px; }
+  .contribution-destinations > .eyebrow { font-size: 10px; color: var(--label-2); }
+  .contribution-destinations .brand-links { margin-top: 8px; }
+  .directory-return { display: none; }
+  .agency-panel.is-active, .contribution-panel.is-active { animation: contribution-enter .3s var(--ease) both; }
+  @keyframes contribution-enter { from { opacity: .65; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (max-width:1000px) {
+    .contribution-explorer { gap: 25px; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+    .directory-options { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .agency-intro { gap: 35px; }
+    .agency-stage { padding: 18px 14px; gap: 10px; }
+  }
+  @media (max-width:734px) {
+    .agency-intro { grid-template-columns: 1fr; gap: 25px; margin-top: 30px; }
+    .agency-intro > div > p:not(.eyebrow) { font-size: 16px; }
+    .agency-intro figure { max-width: 100%; }
+    .agency-intro img { height: 220px; }
+    .agency-stages { gap: 7px; }
+    .agency-stage { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 10px; }
+    .agency-stage b { font-size: 15px; line-height: 1.3; }
+    .agency-stage > span:last-child { display: none; }
+    .agency-panel { grid-template-columns: 1fr; }
+    .agency-diagram, .agency-detail { padding: 27px; }
+    .agency-nodes { max-width: none; }
+    .agency-detail h3 { font-size: 29px; }
+    .agency-proof b { font-size: 38px; }
+    .contribution-explorer { grid-template-columns: 1fr; gap: 35px; }
+    .directory-options { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 17px 8px; }
+    .directory-brand .brand-orb { width: 67px; height: 67px; }
+    .contribution-panels { position: static; max-height: none; overflow: visible; }
+    .contribution-panel { padding: 25px; }
+    .directory-return { display: inline-block; color: var(--link); font-size: 12px; margin-top: 25px; }
+  }
+  @media (max-width:420px) { .directory-options { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+  @media (prefers-reduced-motion:reduce) {
+    .agency-panel.is-active, .contribution-panel.is-active { animation: none; }
+    .directory-brand:hover .brand-orb { transform: none; }
+  }
+}

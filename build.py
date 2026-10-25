@@ -366,6 +366,81 @@ def brand_id(name):
     return "brand-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
+
+def build_agency_story():
+    stages = [
+        ("Win the work", "Business development", "From a conversation to a clear scope.",
+         "I worked across pitches, scopes and client relationships, and stayed involved as the work moved into delivery.",
+         ["Understand the brief", "Shape the scope", "Carry it into delivery"],
+         ["Pitch", "Scope", "Client"], "100+", "Pitches made"),
+        ("Organize delivery", "Delivery systems", "Make the work repeatable.",
+         "When delivery depended on people remembering everything, I built SOPs, tracking and client reporting to give the team a shared way to work.",
+         ["Write down the process", "Track the work", "Report back to clients"],
+         ["SOPs", "Tracking", "Reporting"], "20+", "Accounts managed"),
+        ("Build the team", "Hiring and operations", "Build capacity around the systems.",
+         "I helped hire against the systems we had built, rather than only against the backlog. The team grew to 25+ people, including freelancers.",
+         ["Identify the capacity needed", "Hire around the work", "Hand over with a process"],
+         ["Hiring", "Systems", "Handover"], "25+", "People, including freelancers"),
+    ]
+    out = [f"""<section class="section oramas-build agency-story" id="oramas" aria-labelledby="oramas-title">
+<div class="wrap--wide">
+  <div class="section-top"><div><p class="section-label">03 / Building Oramas</p>
+  <h2 class="headline-sm" id="oramas-title">First, win the work.<br>Then, build what holds it together.</h2></div>
+  <a class="link" href="work/oramas.html">The full story <span aria-hidden="true">↗</span></a></div>
+  <div class="agency-intro"><div><p class="eyebrow">From the first employee onward</p>
+  <p>We started with the founders, me, and no delivery layer. My role grew across business development, delivery systems and hiring as Oramas became a tech and marketing agency.</p>
+  <p class="agency-instruction">Explore the three parts of that work below.</p></div>
+  <figure>{pic("oramas-team",588,618,"The Oramas team on site at a brand activation",small=500,sizes="(max-width:734px) 90vw, 320px")}<figcaption>The team, on site.</figcaption></figure></div>
+  <div class="agency-explorer" data-brand-explorer>
+  <div class="agency-stages" data-brand-options hidden aria-label="Explore how Oramas developed">"""]
+    for i, (title, *_rest) in enumerate(stages):
+        out.append(f'<button type="button" class="agency-stage" data-brand-target="agency-stage-{i}" aria-controls="agency-stage-{i}" aria-pressed="{str(i==0).lower()}"><span>0{i+1}</span><b>{title}</b><span aria-hidden="true">↗</span></button>')
+    out.append('</div><div class="agency-panels">')
+    for i, (title, category, heading, body, actions, nodes, metric, label) in enumerate(stages):
+        out.append(f'<article class="agency-panel" id="agency-stage-{i}" data-brand-panel aria-labelledby="agency-title-{i}"><div class="agency-diagram"><p class="eyebrow">{category}</p><ol class="agency-nodes">')
+        for j,node in enumerate(nodes):
+            out.append(f'<li><span class="node-index">0{j+1}</span><strong>{node}</strong></li>')
+        out.append(f'</ol><div class="agency-proof"><b>{metric}</b><span>{label}</span></div></div><div class="agency-detail"><p class="eyebrow">What I worked on / 0{i+1}</p><h3 id="agency-title-{i}">{heading}</h3><p>{body}</p><ul>')
+        out.extend(f'<li>{action}</li>' for action in actions)
+        out.append('</ul></div></article>')
+    out.append('</div></div><div class="agency-outcomes"><p>Where the company grew to</p>'+highlights([("25+","Person team"),("₹10L+","Monthly recurring revenue"),("100+","Pitches made"),("20+","Accounts managed")])+'</div><p class="agency-note">Company-level figures; delivered with the founders and team. The stages describe my work, rather than attributing these results to one activity.</p></div></section>')
+    return "\n".join(out)
+
+
+def build_contribution_directory():
+    names = ["Hilo Design", "Oramas", "Smile Guard", "Nilah Collective", *BRANDS]
+    cases = {case["name"]:(slug,case) for slug,case in CASES.items()}
+    out = ["""<section class="section home-brands contribution-section" id="brands" aria-labelledby="brands-title"><div class="wrap--wide">
+<div class="section-top"><div><p class="section-label">04 / The work behind the logos</p><h2 class="headline-sm" id="brands-title">A brand is the starting point.<br>Here’s where I came in.</h2></div><p class="body dim measure">Choose a brand to explore my contribution, then visit its website or Instagram.</p></div>
+<div class="contribution-explorer" data-brand-explorer>
+<div class="directory-options" id="brand-directory" data-brand-options hidden aria-label="Choose a brand to see my contribution">"""]
+    for i,name in enumerate(names):
+        target="contribution-"+brand_id(name)
+        mark="".join(w[0] for w in name.split()[:2])
+        out.append(f'<button type="button" class="directory-brand" data-brand-target="{target}" aria-controls="{target}" aria-pressed="{str(i==0).lower()}"><span class="brand-orb" aria-hidden="true">{brand_logo(name,mark)}</span><span class="brand-label">{html.escape(name)}</span></button>')
+    out.append('</div><div class="contribution-panels">')
+    for name in names:
+        target="contribution-"+brand_id(name)
+        mark="".join(w[0] for w in name.split()[:2])
+        out.append(f'<article class="contribution-panel" id="{target}" data-brand-panel tabindex="-1" aria-labelledby="{target}-title"><div class="contribution-heading"><span class="brand-orb" aria-hidden="true">{brand_logo(name,mark)}</span><div><p class="eyebrow">My contribution</p><h3 id="{target}-title">{html.escape(name)}</h3></div></div>')
+        if name in cases:
+            slug,case=cases[name]
+            out.append(f'<p class="contribution-summary">{html.escape(case["lede"])}</p><ul class="contribution-work">')
+            for title,body in case['owned'][:3]:
+                out.append(f'<li><h4>{html.escape(title)}</h4><p>{html.escape(body)}</p></li>')
+            out.append('</ul><a class="link" href="work/'+slug+'.html">Read the full case study <span aria-hidden="true">↗</span></a>')
+        elif name == "Zoh Aesthetic Clinic":
+            out.append('<p class="contribution-summary">Performance marketing focused on clinic lead generation.</p><ul class="contribution-work"><li><h4>Lead quality</h4><p>Worked on generating clinic appointments, with the emphasis on real appointments rather than cheap clicks.</p></li></ul><a class="link" href="work.html#'+brand_id(name)+'">Explore my wider growth work <span aria-hidden="true">↗</span></a>')
+        else:
+            out.append(f'<p class="contribution-summary">Part of the brand portfolio I worked with through Oramas.</p><div class="contribution-invite"><h4>Let’s talk about this work.</h4><p>Get in touch for a walkthrough of my contribution to {html.escape(name)}.</p><a class="link" href="mailto:{MAIL}?subject=Work%20at%20{html.escape(name.replace(" ","%20"),quote=True)}">Ask me about this project <span aria-hidden="true">↗</span></a></div>')
+        links=brand_links(name)
+        if links:
+            out.append('<div class="contribution-destinations"><p class="eyebrow">Explore the brand</p>'+links+'</div>')
+        out.append('<a class="directory-return" href="#brand-directory">← Choose another brand</a></article>')
+    out.append('</div></div></div></section>')
+    return "\n".join(out)
+
+
 # ═══════════════════════════ HOME ════════════════════════════
 def build_home():
     p = [head("Karthikeya Gadadhasu — product and growth",
@@ -460,92 +535,8 @@ def build_home():
   </div>
 </section>""")
 
-    # 4. Oramas is the bridge between the journey and the brand work.
-    p.append(f"""<section class="section oramas-build" id="oramas" aria-labelledby="oramas-title">
-  <div class="wrap--wide">
-    <div class="section-top"><div>
-      <p class="section-label">03 / Building Oramas</p>
-      <h2 class="headline-sm" id="oramas-title">From the first employee<br>to a team that could deliver.</h2>
-    </div><a class="link" href="work/oramas.html">The full Oramas story <span aria-hidden="true">↗</span></a></div>
-    <div class="oramas-story">
-      <figure class="oramas-photo">
-        {pic("oramas-team", 588, 618, "Five members of the Oramas team in branded shirts, on site at a brand activation", sizes="(max-width:734px) 90vw, 43vw")}
-        <figcaption>The team, on site.</figcaption>
-      </figure>
-      <div class="oramas-copy">
-        <p class="eyebrow">Content · Performance · Technology</p>
-        <h3>Win the work.<br>Build the way to deliver it.</h3>
-        <p>We started with the founders, me, and no delivery layer. I worked across business development, account management, content, performance and hiring — then built the SOPs, tracking and reporting to make the work repeatable.</p>
-        <p>Oramas grew into a tech and marketing agency working across 20+ brands, with a 25+ person team including freelancers.</p>
-        {highlights([("25+", "Person team"), ("₹10L+", "Monthly recurring revenue"), ("100+", "Pitches made"), ("20+", "Accounts managed")])}
-      </div>
-    </div>
-    <div class="oramas-phases" aria-label="How Oramas grew">""")
-    for i, (title, body) in enumerate(CASES["oramas"]["extra"][2], start=1):
-        p.append(f'<article><span class="phase-number">0{i}</span><h3>{html.escape(title)}</h3><p>{html.escape(body)}</p></article>')
-    p.append('</div><div class="oramas-services" aria-label="My work at Oramas">')
-    for title, body in [
-        ("Business development", "Pitches, scopes and client relationships."),
-        ("Delivery systems", "SOPs, tracking and client reporting."),
-        ("Hiring and teams", "Building capacity around the work."),
-        ("Product and growth", "Platforms, storefronts and performance campaigns."),
-    ]:
-        p.append(f'<article><h3>{html.escape(title)}</h3><p>{html.escape(body)}</p></article>')
-    p.append('</div></div></section>')
-
-    # 5. Accessible circular brand picker, with readable panels as the default.
-    p.append(f"""<section class="section home-brands" id="brands" aria-labelledby="brands-title">
-  <div class="wrap--wide">
-    <div class="brand-origin" aria-label="Brand work through Oramas"><span aria-hidden="true">{brand_logo("Oramas", "OR")}</span><small>Oramas</small></div>
-    <div class="section-top"><div>
-      <p class="section-label">04 / The brand work</p>
-      <h2 class="headline-sm" id="brands-title">Different brands.<br>The same habit of taking ownership.</h2>
-    </div><p class="body dim measure">Product, growth and operations across the brands I worked with. Choose a circle to explore my contribution.</p></div>
-    <div class="brand-explorer" data-brand-explorer>
-      <div class="brand-options" data-brand-options hidden aria-label="Choose a brand">""")
-    brand_panels = [
-        ("hilo-design", "brand-hilo", "HD", "hilo", [0, 3, 4]),
-        ("smile-guard", "brand-smile", "SG", "smile", [0, 2, 3]),
-        ("nilah-collective", "brand-nilah", "NC", "nilah", [0, 1, 2]),
-    ]
-    for index, (slug, panel_id, mark, tone, _owned_indices) in enumerate(brand_panels):
-        case = CASES[slug]
-        p.append(f'<button class="brand-option brand-option--{tone}" type="button" data-brand-target="{panel_id}" '
-                 f'aria-controls="{panel_id}" aria-pressed="{"true" if index == 0 else "false"}">'
-                 f'<span class="brand-orb" aria-hidden="true">{brand_logo(case["name"], mark)}</span><span class="brand-label">{html.escape(case["name"])}</span></button>')
-    p.append('</div><noscript><p class="brand-fallback-links">Jump to: <a href="#brand-hilo">Hilo Design</a> · '
-             '<a href="#brand-smile">Smile Guard</a> · <a href="#brand-nilah">Nilah Collective</a></p></noscript>'
-             '<div class="brand-panels">')
-    for slug, panel_id, mark, tone, owned_indices in brand_panels:
-        case = CASES[slug]
-        engagement = next(e for e in ENGAGEMENTS if e["slug"] == slug)
-        if slug == "hilo-design":
-            visual = ('<div class="brand-panel-visual">' + pic("hilo-system", 1800, 1125,
-                      "Hilo Design’s internal platform. Client task details are redacted.",
-                      small=1200, sizes="(max-width:734px) 90vw, 46vw") + '</div>')
-        else:
-            visual = f'<div class="brand-panel-visual"><div class="brand-panel-mark" aria-hidden="true">{brand_logo(case["name"], mark)}</div></div>'
-        p.append(f'<article class="brand-panel brand-panel--{tone}" id="{panel_id}" data-brand-panel '
-                 f'aria-labelledby="{panel_id}-title"><div class="brand-panel-copy">'
-                 f'<p class="eyebrow">{html.escape(case["kicker"])}</p>'
-                 f'<h3 id="{panel_id}-title">{html.escape(case["name"])}</h3>'
-                 f'<p>{html.escape(engagement["line"])}</p>'
-                 + chips([case["owned"][i][0] for i in owned_indices])
-                 + highlights(engagement["out"][:3])
-                 + f'<a class="link" href="work/{slug}.html">Explore {html.escape(case["name"])} <span aria-hidden="true">↗</span></a>'
-                 + brand_links(case['name'])
-                 + f'</div>{visual}</article>')
-    p.append('</div></div><div class="more-brands" id="brand-directory"><div class="more-brands-heading">'
-             '<p class="eyebrow">Across the wider portfolio</p>'
-             '<h3>And more brands along the way.</h3></div><div class="more-brand-circles">')
-    for name in ["Hilo Design", *BRANDS]:
-        mark = "".join(word[0] for word in name.split()[:2]).upper()
-        destination = "work/hilo-design.html" if name == "Hilo Design" else f"work.html#{brand_id(name)}"
-        p.append(f'<div class="brand-directory-item"><a class="small-brand-circle" href="{destination}">'
-                 f'<span class="brand-orb" aria-hidden="true">{brand_logo(name, mark)}</span>'
-                 f'<span class="brand-label">{html.escape(name)}</span></a>'
-                 + brand_links(name) + '</div>')
-    p.append('</div></div></div></section>')
+    p.append(build_agency_story())
+    p.append(build_contribution_directory())
 
     # 6. An explicit end to the story, with real contact details.
     p.append(f"""<section class="section home-contact flow-contact" id="contact" aria-labelledby="home-contact-title">

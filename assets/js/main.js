@@ -180,6 +180,7 @@
     var select = function (button) {
       var selected = getPanel(button);
       if (!selected) return;
+      if (explorer.classList.contains("contribution-explorer")) selected.parentElement.scrollTop = 0;
       buttons.forEach(function (item) {
         var active = item === button;
         item.setAttribute("aria-pressed", active ? "true" : "false");
@@ -196,7 +197,14 @@
     })[0] || buttons.filter(function (button) { return getPanel(button); })[0];
     if (!first) return;
     buttons.forEach(function (button) {
-      button.addEventListener("click", function () { select(button); });
+      button.addEventListener("click", function () {
+        select(button);
+        if (explorer.classList.contains("contribution-explorer") && matchMedia("(max-width: 734px)").matches) {
+          var panel = getPanel(button);
+          panel.focus({ preventScroll: true });
+          panel.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+        }
+      });
     });
     select(first);
     options.hidden = false;
