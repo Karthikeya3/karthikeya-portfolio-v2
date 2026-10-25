@@ -222,7 +222,7 @@ BRANDS = [
 
 # Original logo files are preserved. The four collage marks are framed in CSS.
 BRAND_LOGOS = {
- "Hilo Design": "hilo-design.png",
+ "Hilo Design": "hilo-design-wordmark.png",
  "Bhasker Micheals": "bhasker-micheals.png", "Myspeczz": "myspeczz.png",
  "N Salon": "n-salon.png", "Nailashes": "nailashes.png", "Raghukula": "raghukula.png",
  "Oramas": "oramas.png", "Smile Guard": "smile-guard.png",

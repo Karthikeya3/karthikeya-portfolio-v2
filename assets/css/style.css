@@ -1324,3 +1324,8 @@
   }
   @media print { .brand-links { display: none; } }
 }
+
+@layer brand-assets {
+  /* Enlarge the supplied wordmark within its original white margin. */
+  .brand-logo img[src$="hilo-design-wordmark.png"] { transform: scale(1.8); }
+}
