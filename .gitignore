@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+.vercel/
+dist/
+node_modules/
+
+# Superseded local drafts and unused font assets stay on this Mac.
+OPEN-ME.txt
+work/chitralyam-studios.html
+work/sehir-raghukula.html
+assets/fonts/

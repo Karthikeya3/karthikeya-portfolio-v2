@@ -1,0 +1,15 @@
+.git/
+.github/
+.env
+.env.*
+__pycache__/
+**/__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+README.md
+OPEN-ME.txt
+assets/fonts/
+work/chitralyam-studios.html
+work/sehir-raghukula.html
