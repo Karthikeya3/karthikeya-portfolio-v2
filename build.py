@@ -367,27 +367,12 @@ def brand_id(name):
 
 
 
-def build_photo_notes():
-    """Two distinct moments, using responsive versions of the original photos."""
-    return f"""<div class="journey-moments" id="people-and-moments" aria-labelledby="moments-title">
-  <div class="moments-intro"><p class="eyebrow">Beyond the screen</p>
-    <h3 id="moments-title">The people side<br>of the journey.</h3>
-    <p>A few moments from the conversations and events along the way.</p></div>
-  <div class="moments-photos">
-    <figure class="moment-photo moment-photo--speaking">
-      <a href="assets/img/karthikeya-speaking.jpg" target="_blank" rel="noopener" aria-label="Open the full speaking photo in a new tab">
-        {pic("karthikeya-speaking",760,1140,"Karthikeya speaking into a microphone at a BNI Hitech gathering",small=500,sizes="(max-width:734px) 44vw, 260px")}
-      </a>
-      <figcaption><span>In conversation</span><p>Speaking at a BNI Hitech gathering.</p><a href="assets/img/karthikeya-speaking.jpg" target="_blank" rel="noopener">View full photo <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-    <figure class="moment-photo moment-photo--award">
-      <a href="assets/img/karthikeya-award.jpg" target="_blank" rel="noopener" aria-label="Open the full award presentation photo in a new tab">
-        {pic("karthikeya-award",596,856,"Karthikeya standing on the right with two people at an award presentation",small=500,sizes="(max-width:734px) 44vw, 260px")}
-      </a>
-      <figcaption><span>A moment on stage</span><p>At an award presentation.</p><a href="assets/img/karthikeya-award.jpg" target="_blank" rel="noopener">View full photo <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-  </div>
-</div>"""
+def inline_story_photo(stem, w, h, alt, caption, sizes):
+    return (f'<figure class="inline-story-photo inline-story-photo--{stem}">'
+            f'<a href="assets/img/{stem}.jpg" target="_blank" rel="noopener" '
+            f'aria-label="Open full photo: {html.escape(caption, quote=True)}">'
+            + pic(stem,w,h,alt,small=500,sizes=sizes)
+            + f'</a><figcaption>{html.escape(caption)}</figcaption></figure>')
 
 
 def build_agency_story():
@@ -420,13 +405,17 @@ def build_agency_story():
         out.append(f'<button type="button" class="agency-stage" data-brand-target="agency-stage-{i}" aria-controls="agency-stage-{i}" aria-pressed="{str(i==0).lower()}"><span>0{i+1}</span><b>{title}</b><span aria-hidden="true">↗</span></button>')
     out.append('</div><div class="agency-panels">')
     for i, (title, category, heading, body, actions, nodes, metric, label) in enumerate(stages):
-        out.append(f'<article class="agency-panel" id="agency-stage-{i}" data-brand-panel aria-labelledby="agency-title-{i}"><div class="agency-diagram"><p class="eyebrow">{category}</p><ol class="agency-nodes">')
+        photo_class = " agency-diagram--photo" if i == 0 else ""
+        out.append(f'<article class="agency-panel" id="agency-stage-{i}" data-brand-panel aria-labelledby="agency-title-{i}"><div class="agency-diagram{photo_class}">')
+        if i == 0:
+            out.append(inline_story_photo("karthikeya-speaking",760,1140,"Karthikeya speaking at a BNI Hitech gathering","Speaking at BNI Hitech.","(max-width:734px) 70vw, 220px"))
+        out.append(f'<div class="agency-diagram-content"><p class="eyebrow">{category}</p><ol class="agency-nodes">')
         for j,node in enumerate(nodes):
             out.append(f'<li><span class="node-index">0{j+1}</span><strong>{node}</strong></li>')
-        out.append(f'</ol><div class="agency-proof"><b>{metric}</b><span>{label}</span></div></div><div class="agency-detail"><p class="eyebrow">What I worked on / 0{i+1}</p><h3 id="agency-title-{i}">{heading}</h3><p>{body}</p><ul>')
+        out.append(f'</ol><div class="agency-proof"><b>{metric}</b><span>{label}</span></div></div></div><div class="agency-detail"><p class="eyebrow">What I worked on / 0{i+1}</p><h3 id="agency-title-{i}">{heading}</h3><p>{body}</p><ul>')
         out.extend(f'<li>{action}</li>' for action in actions)
         out.append('</ul></div></article>')
-    out.append('</div></div><div class="agency-outcomes"><p>Where the company grew to</p>'+highlights([("25+","Person team"),("₹10L+","Monthly recurring revenue"),("100+","Pitches made"),("20+","Accounts managed")])+'</div><p class="agency-note">Company-level figures; delivered with the founders and team. The stages describe my work, rather than attributing these results to one activity.</p></div></section>')
+    out.append('</div></div><div class="agency-closing"><div class="agency-outcomes"><p>Where the company grew to</p>'+highlights([("25+","Person team"),("₹10L+","Monthly recurring revenue"),("100+","Pitches made"),("20+","Accounts managed")])+'</div>' + inline_story_photo("karthikeya-award",596,856,"Karthikeya on stage with two people at an award presentation","At an award presentation.","(max-width:734px) 52vw, 200px") + '</div><p class="agency-note">Company-level figures; delivered with the founders and team. The stages describe my work, rather than attributing these results to one activity.</p></div></section>')
     return "\n".join(out)
 
 
@@ -555,7 +544,6 @@ def build_home():
         </div>
       </article>
     </div>
-    {build_photo_notes()}
   </div>
 </section>""")
 
