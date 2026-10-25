@@ -8,6 +8,9 @@
      2. Reveal the résumé's Save as PDF button
      3. Scroll arrows for the company row, and keeping the
         chosen circle on screen
+     4. Keep the selected job chip on screen
+     5. Reveal the journey and show its scroll progress
+     6. Explore the brands and open individual Work-page links
    ══════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -107,4 +110,130 @@
       });
     });
   });
+
+  /* ── 5. Journey ────────────────────────────────────────────
+     The story stays readable without JavaScript. These classes
+     add the entrance animation; reduced motion reveals every
+     milestone immediately and uses a completed progress line. */
+  document.querySelectorAll("[data-journey]").forEach(function (journey) {
+    var steps = Array.prototype.slice.call(journey.querySelectorAll("[data-journey-step]"));
+    if (!steps.length) return;
+
+    var revealAll = function () {
+      steps.forEach(function (step) { step.classList.add("is-seen"); });
+    };
+    if (reduce) {
+      revealAll();
+      journey.style.setProperty("--journey-progress", "1");
+      return;
+    }
+
+    if ("IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-seen");
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+      steps.forEach(function (step) { observer.observe(step); });
+    } else {
+      revealAll();
+    }
+
+    var queued = false;
+    var syncProgress = function () {
+      queued = false;
+      var first = steps[0].getBoundingClientRect();
+      var last = steps[steps.length - 1].getBoundingClientRect();
+      var anchor = window.innerHeight * 0.75;
+      var distance = Math.max(1, last.top - first.top);
+      var progress = Math.max(0, Math.min(1, (anchor - first.top) / distance));
+      journey.style.setProperty("--journey-progress", progress.toFixed(4));
+    };
+    var queueProgress = function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(syncProgress);
+    };
+    addEventListener("scroll", queueProgress, { passive: true });
+    addEventListener("resize", queueProgress, { passive: true });
+    syncProgress();
+  });
+
+  /* ── 6. Brand explorer ─────────────────────────────────────
+     All brand panels are in the document for a readable fallback.
+     Buttons only appear once this script can select their panels.
+     Native buttons retain their familiar keyboard behaviour. */
+  document.querySelectorAll("[data-brand-explorer]").forEach(function (explorer) {
+    var options = explorer.querySelector("[data-brand-options]");
+    var panels = Array.prototype.slice.call(explorer.querySelectorAll("[data-brand-panel]"));
+    var buttons = Array.prototype.slice.call(explorer.querySelectorAll("[data-brand-target]"));
+    if (!options || !panels.length || !buttons.length) return;
+
+    var getPanel = function (button) {
+      var id = button.getAttribute("data-brand-target") || button.getAttribute("aria-controls");
+      if (!id) return null;
+      id = id.replace(/^#/, "");
+      return panels.filter(function (panel) { return panel.id === id; })[0] || null;
+    };
+    var select = function (button) {
+      var selected = getPanel(button);
+      if (!selected) return;
+      buttons.forEach(function (item) {
+        var active = item === button;
+        item.setAttribute("aria-pressed", active ? "true" : "false");
+        item.classList.toggle("is-active", active);
+      });
+      panels.forEach(function (panel) {
+        var active = panel === selected;
+        panel.hidden = !active;
+        panel.classList.toggle("is-active", active);
+      });
+    };
+    var first = buttons.filter(function (button) {
+      return button.getAttribute("aria-pressed") === "true" && getPanel(button);
+    })[0] || buttons.filter(function (button) { return getPanel(button); })[0];
+    if (!first) return;
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () { select(button); });
+    });
+    select(first);
+    options.hidden = false;
+  });
+
+  /* Brand links can point to a chip inside a CSS-selected Work
+     entry. Select its company first so the destination exists in
+     the layout, then let the browser bring that chip into view. */
+  var openBrandHash = function () {
+    if (location.hash.indexOf("#brand-") !== 0) return;
+    var id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+    var target = document.getElementById(id);
+    if (!target) return;
+    var entry = target.closest(".entry");
+    var picker = target.closest(".picker");
+    if (!entry || !picker) return;
+    var entries = picker.querySelector(".entries");
+    if (!entries) return;
+    var entryList = Array.prototype.filter.call(entries.children, function (item) {
+      return item.classList.contains("entry");
+    });
+    var index = entryList.indexOf(entry);
+    var radios = Array.prototype.filter.call(picker.children, function (item) {
+      return item.matches('input[type="radio"]');
+    });
+    var radio = radios[index];
+    if (!radio) return;
+    radio.checked = true;
+    radio.dispatchEvent(new Event("change", { bubbles: true }));
+    requestAnimationFrame(function () {
+      if (target.scrollIntoView) {
+        target.scrollIntoView({ block: "center", inline: "nearest",
+                                behavior: reduce ? "auto" : "smooth" });
+      }
+    });
+  };
+  addEventListener("hashchange", openBrandHash);
+  openBrandHash();
 })();

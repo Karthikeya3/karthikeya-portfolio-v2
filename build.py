@@ -292,16 +292,20 @@ def circles(items, depth=0):
     return "".join(out)
 
 
+def brand_id(name):
+    """Stable anchors shared by the home brand circles and the work listing."""
+    return "brand-" + "-".join(name.lower().split())
+
+
 # ═══════════════════════════ HOME ════════════════════════════
 def build_home():
     p = [head("Karthikeya Gadadhasu — product and growth",
-              "I take the part of a business nobody owns yet. In two years: the 23-module "
-              "operating system a make-to-order menswear brand runs on, ₹97L+ of media, and "
-              "an agency grown from its first employee to 25+ people.")]
+              "Business understanding, product delivery, growth and operations. My journey "
+              "from Hilo Design to helping build Oramas, and the brands I worked with.")]
     p.append(nav(current="index.html"))
-    p.append('<main id="main" class="home-page">')
+    p.append('<main id="main" class="home-page flow-home">')
 
-    # ── 1. the hero ──────────────────────────────────────────
+    # 1. Hero — the existing editorial design stays intact.
     p.append(f"""<section class="hero home-hero wrap--wide">
   <div class="hero-copy">
     <p class="eyebrow">Product · Growth · Operations</p>
@@ -327,162 +331,166 @@ def build_home():
   </div>
 </section>""")
 
-    p.append(f"""<section class="selected-work wrap--wide" aria-labelledby="selected-work-title">
-  <div class="section-top">
-    <div>
-      <p class="section-label">01 / Selected work</p>
-      <h2 class="headline-sm" id="selected-work-title">From figuring it out<br>to making it happen.</h2>
+    # 2. A compact introduction to the four parts of the work.
+    strength_icons = [
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m8 10V4m8 16v-7M2 20h20"/><path d="m3 7 6-4 6 6 6-4"/></svg>',
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M14 6h4v4M6 14v4h4M10 6h4m4 4v4M6 10v4m4 4h4"/></svg>',
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-10M15 5h6v6"/><path d="M3 21h18"/></svg>',
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m3 9v-2a6 6 0 0 0-2-4.5"/></svg>',
+    ]
+    strengths = [
+        ("Business understanding", "Find the problem, understand the business impact, and turn it into a plan.", "100+ pitches made"),
+        ("Product delivery", "Work from flows and PRDs through design, development, testing and user feedback.", "23 modules shipped"),
+        ("Growth in practice", "Connect campaigns, lead quality, storefronts and the teams that turn interest into business.", "₹97L+ media managed"),
+        ("Teams and operations", "Build the hiring, SOPs and delivery systems that help a growing team work together.", "25+ person team"),
+    ]
+    p.append('<section class="section home-strengths" id="strengths" aria-labelledby="strengths-title">'
+             '<div class="wrap--wide"><div class="section-top"><div>'
+             '<p class="section-label">01 / What I bring</p>'
+             '<h2 class="headline-sm" id="strengths-title">One person. A few connected strengths.</h2>'
+             '</div></div><div class="strength-grid">')
+    for icon, (title, body, metric) in zip(strength_icons, strengths):
+        p.append(f'<article class="strength-item"><span class="strength-icon" aria-hidden="true">{icon}</span>'
+                 f'<h3>{html.escape(title)}</h3><p>{html.escape(body)}</p>'
+                 f'<span class="strength-metric">{html.escape(metric)}</span></article>')
+    p.append('</div></div></section>')
+
+    # 3. Scroll-enhanced journey; every milestone remains readable without JS.
+    p.append("""<section class="section home-journey flow-journey" id="journey" aria-labelledby="journey-title">
+  <div class="wrap--wide">
+    <div class="section-top"><div>
+      <p class="section-label">02 / My journey</p>
+      <h2 class="headline-sm" id="journey-title">A degree. A real business.<br>Then a business to help build.</h2>
+    </div><p class="body dim measure">Each step gave me a different part of the same problem: how to turn an idea into something that works.</p></div>
+    <div class="journey-track" data-journey>
+      <div class="journey-line" aria-hidden="true"><span class="journey-progress" data-journey-progress></span></div>
+      <article class="journey-step" data-journey-step>
+        <span class="journey-marker" aria-hidden="true">01</span>
+        <p class="journey-date">2021 — 2024 / College</p>
+        <div class="journey-body"><h3>Learning to bring people around an idea.</h3>
+          <p>Computer science at Marri Laxman Reddy Institute of Technology, Hyderabad. I founded the E-Cell and served as Vice President, working on events, teams and sponsors. Best Entrepreneurship Idea, 2024.</p>
+        </div>
+      </article>
+      <article class="journey-step" data-journey-step>
+        <span class="journey-marker" aria-hidden="true">02</span>
+        <p class="journey-date">July 2024 / Hilo Design</p>
+        <div class="journey-body"><h3>Understanding the business from the floor up.</h3>
+          <p>I joined Hilo Design as a product intern, straight out of college. The first three months were order management and fulfilment for a make-to-order menswear brand running on WhatsApp, paper and memory.</p>
+          <p>That became product work: mapping flows, writing PRDs, working with designers and developers, testing, rolling out and learning from users.</p>
+        </div>
+      </article>
+      <article class="journey-step journey-step--oramas" data-journey-step>
+        <span class="journey-marker" aria-hidden="true">03</span>
+        <p class="journey-date">Late 2024 / Oramas</p>
+        <div class="journey-body"><h3>A founder started an agency.<br>I became its first employee.</h3>
+          <p>One of Hilo Design’s founders started Oramas about three months after I joined. I took responsibility across both businesses, helping build the agency while continuing the Hilo work.</p>
+          <a class="link" href="#oramas">Here’s what came next <span aria-hidden="true">↓</span></a>
+        </div>
+      </article>
     </div>
-    <a class="link" href="work.html">Explore all work <span aria-hidden="true">↗</span></a>
-  </div>
-  <div class="project-grid">
-    <a class="project-card project-card--hilo" href="work/hilo-design.html">
-      <div class="project-media">
-        {pic("hilo-system", 1800, 1125,
-             "Hilo Design's internal platform task view. Client task details are redacted.",
-             small=1200, sizes="(max-width:734px) 92vw, 48vw")}
-        <span class="project-arrow" aria-hidden="true">↗</span>
-      </div>
-      <div class="project-info">
-        <p class="eyebrow">Product &amp; systems · Growth</p>
-        <h3>Hilo Design</h3>
-        <p>The operating system a make-to-order menswear brand runs on.</p>
-        <div class="project-tags"><span>23 modules shipped</span><span>₹97L+ media managed</span></div>
-      </div>
-    </a>
-    <a class="project-card project-card--oramas" href="work/oramas.html">
-      <div class="project-media">
-        {pic("oramas-team", 588, 618,
-             "Five members of the Oramas team in branded shirts, on site at a brand activation",
-             sizes="(max-width:734px) 92vw, 48vw")}
-        <span class="project-arrow" aria-hidden="true">↗</span>
-      </div>
-      <div class="project-info">
-        <p class="eyebrow">Business development · Operations</p>
-        <h3>Oramas</h3>
-        <p>First employee. Business development, delivery systems, and the team behind them.</p>
-        <div class="project-tags"><span>25+ person team</span><span>20+ brands</span></div>
-      </div>
-    </a>
   </div>
 </section>""")
 
-    # ── 2. the statement ─────────────────────────────────────
-    p.append("""<section class="section section--alt story-statement"><div class="wrap center">
-  <p class="section-label">02 / The throughline</p>
-  <p class="intro measure-lg">I started the week I left college. Since then I've specified
-    and shipped the 23-module platform a menswear brand runs on, managed ₹97L+ of media
-    against it, and been the first employee of an agency that is now 25+ people.</p>
-  <p class="intro dim measure-lg" style="margin-top:22px">I'm equally comfortable in a
-    roadmap review, an ad account and a factory in Hyderabad, which is a strange combination
-    until you've had to do all three in a week.</p>
-</div></section>""")
-
-    # ── 3. the journey ───────────────────────────────────────
-    p.append("""<section class="section home-journey"><div class="wrap">
-  <div class="center" style="margin-bottom:clamp(20px,3vw,34px)">
-    <p class="section-label">03 / My story</p>
-    <h2 class="headline">How I got here.</h2>
-  </div>
-  <div class="journey">""")
-
-    p.append(milestone(
-      "2021 — 2024",
-      "A computer science degree, and an entrepreneurship cell that started as my idea.",
-      ["B.Tech at Marri Laxman Reddy Institute of Technology, Hyderabad. I founded the "
-       "E-Cell and ran it as Vice President — the events, the teams behind them, the "
-       "sponsors who paid for them, and the accounts that filled the rooms. Best "
-       "Entrepreneurship Idea, 2024."]))
-
-    p.append(milestone(
-      "July 2024",
-      "Straight out of college, into a brand that makes everything to order.",
-      ["Hilo Design sells premium menswear and makes to order, so nothing ships from a "
-       "shelf. Every sale starts a production run, and production is where it strained.",
-       "It ran on WhatsApp, paper and memory. The same order was typed three times. My "
-       "first three months were order management and fulfilment, which is how you find out "
-       "how much of a company is held together by one person's recall."]))
-
-    p.append(milestone(
-      "Late 2024",
-      "Three months in, a founder started an agency and I was the first person in it.",
-      ["Oramas — content, performance marketing and tech for clients. No SOPs, no delivery "
-       "systems, no reporting layer. The founders, me, and a lot to prove."]))
-
-    p.append("  </div>\n</div></section>")
-
-    # ── 4. Oramas, and the brands under it ───────────────────
-    p.append(f"""<section class="section section--alt home-agency"><div class="wrap--wide">
-  <div class="center">
-    <p class="section-label">04 / Building a business</p>
-    <p class="eyebrow">Tech and marketing agency</p>
-    <h2 class="headline">Oramas</h2>
-    <p class="intro dim measure" style="margin-top:16px">Two years later it's a 25+ person
-      team running content, performance and product for 20+ brands. I built the business
-      development, the delivery systems and the hiring that got it there.</p>
-  </div>
-  <div style="margin-top:clamp(40px,5vw,60px)">{highlights([
-      ("25+", "Person team"), ("₹10L+", "MRR, from zero"),
-      ("100+", "Pitches made"), ("20+", "Accounts managed")])}</div>
-  <div class="center" style="margin-top:clamp(50px,6.5vw,76px)">
-    <h3 class="headline-sm">The brands I ran through it.</h3>
-    <p class="body dim measure" style="margin-top:12px;margin-inline:auto">Pick one to read
-      what I owned there.</p>
-  </div>
-  <div style="margin-top:clamp(30px,4vw,44px)">{circles([
-      (e["name"], e["mark"], e["tint"], e["href"] or "work.html")
-      for e in ENGAGEMENTS])}</div>
-</div></section>""")
-
-    # ── 5. skills ────────────────────────────────────────────
-    p.append('<section class="section home-capabilities"><div class="wrap">'
-             '<div class="center" style="margin-bottom:clamp(30px,4vw,46px)">'
-             '<p class="section-label">05 / What I bring</p>'
-             '<h2 class="headline">What I do.</h2></div>'
-             '<div class="skills">' + "".join(
-                 f"<div><h3>{html.escape(k)}</h3><p>{html.escape(v)}</p></div>"
-                 for k, v in SKILLS) + "</div></div></section>")
-
-    # ── 6. the work ──────────────────────────────────────────
-    p.append(f"""<section class="section section--alt home-platform"><div class="wrap">
-  <div class="center">
-    <p class="section-label">06 / Inside the work</p>
-    <p class="eyebrow">The work I'm proudest of</p>
-    <h2 class="headline">I built the operating system a fashion brand runs on.</h2>
-    <p class="intro dim measure-lg" style="margin-top:18px">23 modules, from the first
-      enquiry through production to dispatch, GST and the team's daily task list. I wrote the
-      PRDs and sat between the founder, the designer, the developer and the floor.</p>
-  </div>
-  <div style="margin-top:clamp(34px,4.5vw,52px)">{shot()}</div>
-  <p class="body dim measure-lg center" style="margin-top:clamp(34px,4.5vw,50px);margin-inline:auto">
-    The architecture was the easy half. Most of the people who had to use it had never worked
-    inside software, so every screen was built for someone with no software background, and I
-    rolled it out in person until it was the default.</p>
-  <div style="margin-top:clamp(34px,4.5vw,50px)">{modules(MODULES_23)}</div>
-  <div style="margin-top:clamp(44px,5.5vw,66px)">
-    <div class="center">
-      <h3 class="headline-sm">Lead to fulfilment, one continuous spine.</h3>
-      <p class="body dim measure" style="margin-top:12px;margin-inline:auto">Every stage hands
-        the next one what it needs. Nothing is typed twice.</p>
+    # 4. Oramas is the bridge between the journey and the brand work.
+    p.append(f"""<section class="section oramas-build" id="oramas" aria-labelledby="oramas-title">
+  <div class="wrap--wide">
+    <div class="section-top"><div>
+      <p class="section-label">03 / Building Oramas</p>
+      <h2 class="headline-sm" id="oramas-title">From the first employee<br>to a team that could deliver.</h2>
+    </div><a class="link" href="work/oramas.html">The full Oramas story <span aria-hidden="true">↗</span></a></div>
+    <div class="oramas-story">
+      <figure class="oramas-photo">
+        {pic("oramas-team", 588, 618, "Five members of the Oramas team in branded shirts, on site at a brand activation", sizes="(max-width:734px) 90vw, 43vw")}
+        <figcaption>The team, on site.</figcaption>
+      </figure>
+      <div class="oramas-copy">
+        <p class="eyebrow">Content · Performance · Technology</p>
+        <h3>Win the work.<br>Build the way to deliver it.</h3>
+        <p>We started with the founders, me, and no delivery layer. I worked across business development, account management, content, performance and hiring — then built the SOPs, tracking and reporting to make the work repeatable.</p>
+        <p>Oramas grew into a tech and marketing agency working across 20+ brands, with a 25+ person team including freelancers.</p>
+        {highlights([("25+", "Person team"), ("₹10L+", "Monthly recurring revenue"), ("100+", "Pitches made"), ("20+", "Accounts managed")])}
+      </div>
     </div>
-    <div style="margin-top:clamp(26px,3.4vw,38px)">{steps(SPINE)}</div>
-  </div>
-  <p class="pull center" style="margin-top:clamp(44px,5.5vw,66px)">A system nobody opens is a
-    system that doesn't exist.</p>
-</div></section>""")
+    <div class="oramas-phases" aria-label="How Oramas grew">""")
+    for i, (title, body) in enumerate(CASES["oramas"]["extra"][2], start=1):
+        p.append(f'<article><span class="phase-number">0{i}</span><h3>{html.escape(title)}</h3><p>{html.escape(body)}</p></article>')
+    p.append('</div><div class="oramas-services" aria-label="My work at Oramas">')
+    for title, body in [
+        ("Business development", "Pitches, scopes and client relationships."),
+        ("Delivery systems", "SOPs, tracking and client reporting."),
+        ("Hiring and teams", "Building capacity around the work."),
+        ("Product and growth", "Platforms, storefronts and performance campaigns."),
+    ]:
+        p.append(f'<article><h3>{html.escape(title)}</h3><p>{html.escape(body)}</p></article>')
+    p.append('</div></div></section>')
 
-    # ── 7. contact ───────────────────────────────────────────
-    p.append(f"""<section class="section wrap center home-contact">
-  <p class="section-label">07 / Let’s talk</p>
-  <h2 class="headline">Need someone to hold the thing that has no owner?</h2>
-  <p class="intro dim measure" style="margin-top:18px">Open to full-time work, and to
-    consulting where strategy needs to become something that actually ships.</p>
-  <div class="actions" style="margin-top:28px">
-    <a class="btn" href="mailto:{MAIL}">Email me</a>
-    <a class="link" href="contact.html">All the ways to reach me</a>
+    # 5. Accessible circular brand picker, with readable panels as the default.
+    p.append("""<section class="section home-brands" id="brands" aria-labelledby="brands-title">
+  <div class="wrap--wide">
+    <div class="brand-origin" aria-label="Brand work through Oramas"><span aria-hidden="true">OR</span><small>Oramas</small></div>
+    <div class="section-top"><div>
+      <p class="section-label">04 / The brand work</p>
+      <h2 class="headline-sm" id="brands-title">Different brands.<br>The same habit of taking ownership.</h2>
+    </div><p class="body dim measure">Product, growth and operations across the brands I worked with. Choose a circle to explore my contribution.</p></div>
+    <div class="brand-explorer" data-brand-explorer>
+      <div class="brand-options" data-brand-options hidden aria-label="Choose a brand">""")
+    brand_panels = [
+        ("hilo-design", "brand-hilo", "HD", "hilo", [0, 3, 4]),
+        ("smile-guard", "brand-smile", "SG", "smile", [0, 2, 3]),
+        ("nilah-collective", "brand-nilah", "NC", "nilah", [0, 1, 2]),
+    ]
+    for index, (slug, panel_id, mark, tone, _owned_indices) in enumerate(brand_panels):
+        case = CASES[slug]
+        p.append(f'<button class="brand-option brand-option--{tone}" type="button" data-brand-target="{panel_id}" '
+                 f'aria-controls="{panel_id}" aria-pressed="{"true" if index == 0 else "false"}">'
+                 f'<span class="brand-orb" aria-hidden="true">{mark}</span><span class="brand-label">{html.escape(case["name"])}</span></button>')
+    p.append('</div><noscript><p class="brand-fallback-links">Jump to: <a href="#brand-hilo">Hilo Design</a> · '
+             '<a href="#brand-smile">Smile Guard</a> · <a href="#brand-nilah">Nilah Collective</a></p></noscript>'
+             '<div class="brand-panels">')
+    for slug, panel_id, mark, tone, owned_indices in brand_panels:
+        case = CASES[slug]
+        engagement = next(e for e in ENGAGEMENTS if e["slug"] == slug)
+        if slug == "hilo-design":
+            visual = ('<div class="brand-panel-visual">' + pic("hilo-system", 1800, 1125,
+                      "Hilo Design’s internal platform. Client task details are redacted.",
+                      small=1200, sizes="(max-width:734px) 90vw, 46vw") + '</div>')
+        else:
+            visual = f'<div class="brand-panel-visual"><div class="brand-panel-mark" aria-hidden="true">{mark}</div></div>'
+        p.append(f'<article class="brand-panel brand-panel--{tone}" id="{panel_id}" data-brand-panel '
+                 f'aria-labelledby="{panel_id}-title"><div class="brand-panel-copy">'
+                 f'<p class="eyebrow">{html.escape(case["kicker"])}</p>'
+                 f'<h3 id="{panel_id}-title">{html.escape(case["name"])}</h3>'
+                 f'<p>{html.escape(engagement["line"])}</p>'
+                 + chips([case["owned"][i][0] for i in owned_indices])
+                 + highlights(engagement["out"][:3])
+                 + f'<a class="link" href="work/{slug}.html">Explore {html.escape(case["name"])} <span aria-hidden="true">↗</span></a>'
+                 + f'</div>{visual}</article>')
+    p.append('</div></div><div class="more-brands"><div class="more-brands-heading">'
+             '<p class="eyebrow">Across the wider portfolio</p>'
+             '<h3>And more brands along the way.</h3></div><div class="more-brand-circles">')
+    for name in BRANDS:
+        mark = "".join(word[0] for word in name.split()[:2]).upper()
+        p.append(f'<a class="small-brand-circle" href="work.html#{brand_id(name)}">'
+                 f'<span class="brand-orb" aria-hidden="true">{html.escape(mark)}</span>'
+                 f'<span class="brand-label">{html.escape(name)}</span></a>')
+    p.append('</div></div></div></section>')
+
+    # 6. An explicit end to the story, with real contact details.
+    p.append(f"""<section class="section home-contact flow-contact" id="contact" aria-labelledby="home-contact-title">
+  <div class="wrap--wide">
+    <div class="contact-copy">
+      <p class="section-label">05 / What’s next</p>
+      <h2 class="headline" id="home-contact-title">Let’s build the<br>next chapter.</h2>
+      <p class="intro dim measure">I’m looking for a full-time role in Founder’s Office, Chief of Staff or Growth. Based in Hyderabad, open to remote work.</p>
+      <div class="actions"><a class="btn" href="mailto:{MAIL}">Let’s talk <span aria-hidden="true">↗</span></a><a class="link" href="resume.html">View my résumé</a></div>
+    </div>
+    <div class="contact-details">
+      <a class="contact-detail" href="mailto:{MAIL}"><span class="contact-detail-label">Email</span><span>{MAIL}</span><span class="contact-detail-arrow" aria-hidden="true">↗</span></a>
+      <a class="contact-detail" href="tel:{PHONE_HREF}"><span class="contact-detail-label">Phone</span><span>{PHONE}</span><span class="contact-detail-arrow" aria-hidden="true">↗</span></a>
+      <a class="contact-detail" href="{LINKEDIN}" rel="noopener"><span class="contact-detail-label">LinkedIn</span><span>Karthikeya Gadadhasu</span><span class="contact-detail-arrow" aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </section>""")
-
     p.append("</main>")
     p.append(footer())
     p.append(tail(current="index.html"))
@@ -553,6 +561,7 @@ def build_work():
               "Oramas, Hilo Design, Smile Guard and Nilah Collective.")]
     p.append(nav(current="work.html"))
     p.append('<main id="main" class="work-page">')
+    p.append('<noscript><style>.work-page .entry{display:block!important}.work-page .entry+.entry{margin-top:64px}</style></noscript>')
     p.append("""<section class="hero wrap center" style="padding-bottom:0">
   <h1 class="headline-xl">Pick a company.</h1>
   <p class="intro dim measure" style="margin-top:20px">Oramas is the one I helped build; the
@@ -589,7 +598,7 @@ def build_work():
         if e.get("brands"):
             brands = ('<ul class="chips" style="margin-top:30px;justify-content:center" '
                       'aria-label="Other brands">'
-                      + "".join(f"<li>{html.escape(b)}</li>" for b in BRANDS) + "</ul>")
+                      + "".join(f'<li id="{brand_id(b)}">{html.escape(b)}</li>' for b in BRANDS) + "</ul>")
 
         radios, chipels, details = [], [], []
         for j, (t, body) in enumerate(jobs):

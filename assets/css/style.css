@@ -1070,3 +1070,200 @@
     }
   }
 }
+
+/* The homepage follows a single narrative from strengths to agency to brands. */
+@layer home-flow {
+  @media screen {
+    .flow-home section[id] { scroll-margin-top: 105px; }
+    .flow-home .section-top > .measure { max-width: 340px; font-size: 14px; line-height: 1.7; }
+    .home-strengths { padding-top: 42px; border-bottom: 1px solid var(--separator); }
+    .strength-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+    .strength-item { display: flex; flex-direction: column; align-items: flex-start; border-top: 1px solid var(--separator); padding-top: 26px; }
+    .strength-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: var(--bg-alt); color: var(--link); margin-bottom: 25px; }
+    .strength-icon svg { width: 25px; height: 25px; }
+    .strength-item h3 { font: 600 20px/1.2 var(--display); letter-spacing: -.045em; margin-bottom: 12px; }
+    .strength-item p { font-size: 13px; line-height: 1.7; color: var(--label-2); margin-bottom: 24px; }
+    .strength-metric { display: block; margin-top: auto; color: var(--link); font: 500 11px/1.5 var(--sf); letter-spacing: -.01em; }
+
+    /* A real scroll-linked line, with every story visible before enhancement. */
+    .flow-journey { padding-bottom: 70px; }
+    .flow-journey .section-top { margin-bottom: 55px; }
+    .journey-track { position: relative; max-width: 1020px; margin-inline: auto; }
+    .journey-line { position: absolute; width: 2px; left: 21px; top: 20px; bottom: 90px; background: var(--separator); overflow: hidden; }
+    .journey-progress { display: block; width: 100%; height: 100%; background: var(--blue); transform: scaleY(var(--journey-progress, 0)); transform-origin: top; transition: transform .12s linear; }
+    .journey-step { position: relative; display: grid; grid-template-columns: 44px 170px minmax(0, 1fr); gap: 28px; padding-bottom: 65px; }
+    .journey-step:last-child { padding-bottom: 0; }
+    .journey-marker { position: relative; z-index: 1; display: grid; place-items: center; align-self: start; justify-self: center; width: 36px; height: 36px; border: 1px solid var(--separator); border-radius: 50%; background: var(--bg); color: var(--label-2); font: 400 10px var(--sf-mono); transition: background-color .35s, color .35s, border-color .35s; }
+    .journey-date { padding-top: 8px; font: 400 11px/1.5 var(--sf-mono); color: var(--label-2); max-width: 20ch; }
+    .journey-body { min-width: 0; }
+    .journey-body h3 { font: 600 clamp(25px, 2.9vw, 36px)/1.16 var(--display); letter-spacing: -.05em; max-width: 26ch; }
+    .journey-body p { font-size: 15px; line-height: 1.8; color: var(--label-2); max-width: 60ch; margin-top: 18px; }
+    .journey-body .link { margin-top: 22px; }
+    .journey-step.is-seen .journey-marker { background: var(--blue); color: var(--on-blue); border-color: var(--blue); }
+    .journey-step.is-seen .journey-date { color: var(--link); }
+    .journey-step.is-seen .journey-body { animation: journey-arrive .6s var(--ease) both; }
+    .journey-step--oramas .journey-body h3 { color: var(--link); }
+    @keyframes journey-arrive { from { transform: translateY(15px); } to { transform: translateY(0); } }
+
+    /* Oramas becomes the bridge from the personal story into the client work. */
+    .oramas-build { background: var(--deep-surface); color: var(--deep-ink); }
+    .oramas-build .section-label, .oramas-build .eyebrow, .oramas-build .link { color: #edb28d; }
+    .oramas-story { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 58px; align-items: center; margin-top: 45px; }
+    .oramas-photo { min-width: 0; }
+    .oramas-photo picture { overflow: hidden; border-radius: 12px; }
+    .oramas-photo img { width: 100%; height: auto; aspect-ratio: 1.02; object-fit: cover; object-position: center top; }
+    .oramas-photo figcaption { color: #c9d0c4; font-size: 11px; }
+    .oramas-copy > .eyebrow { font-size: 10px; margin-bottom: 19px; }
+    .oramas-copy h3 { font: 600 clamp(27px, 3vw, 39px)/1.15 var(--display); letter-spacing: -.05em; margin-bottom: 22px; }
+    .oramas-copy > p:not(.eyebrow) { color: #d0d6cb; font-size: 14px; line-height: 1.8; margin-top: 15px; }
+    .oramas-copy .highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 32px; text-align: left; }
+    .oramas-copy .highlights > div { border: 0; border-top: 1px solid #69756b; padding: 17px 0 0; }
+    .oramas-copy .highlights b { color: var(--deep-ink); font-size: 36px; }
+    .oramas-copy .highlights span { color: #c9d0c4; margin-left: 0; font-size: 10px; margin-top: 8px; }
+    .oramas-phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 38px; margin-top: 65px; }
+    .oramas-phases article { border-top: 1px solid #69756b; padding-top: 25px; }
+    .phase-number { font: 400 11px var(--sf-mono); color: #edb28d; }
+    .oramas-phases h3 { font: 500 24px/1.2 var(--display); letter-spacing: -.04em; margin-top: 18px; }
+    .oramas-phases p { color: #c9d0c4; font-size: 13px; line-height: 1.8; margin-top: 14px; }
+    .oramas-services { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; margin-top: 45px; border-top: 1px solid #69756b; padding-top: 30px; }
+    .oramas-services h3 { font-size: 12px; font-weight: 500; letter-spacing: 0; }
+    .oramas-services p { color: #c9d0c4; font-size: 11px; line-height: 1.7; margin-top: 9px; }
+
+    /* Circles are genuine selection controls, with one clear detail panel. */
+    .home-brands { padding-top: 55px; }
+    .brand-origin { display: flex; flex-direction: column; align-items: center; position: relative; margin-bottom: 70px; }
+    .brand-origin > span { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; background: var(--deep-surface); color: var(--deep-ink); font: 600 23px var(--display); letter-spacing: -.05em; }
+    .brand-origin small { margin-top: 10px; font-size: 10px; color: var(--label-2); }
+    .brand-origin::after { content: ""; width: 1px; height: 33px; position: absolute; top: calc(100% + 12px); background: var(--separator); }
+    .brand-explorer { margin-top: 50px; }
+    .brand-options { position: relative; display: flex; justify-content: center; gap: clamp(32px, 8vw, 100px); padding-bottom: 34px; margin-inline: auto; max-width: 800px; }
+    .brand-options::before { content: ""; position: absolute; height: 1px; background: var(--separator); left: 16%; right: 16%; top: 48px; }
+    .brand-option { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 120px; padding: 0 8px 8px; border-radius: 6px; }
+    .brand-orb { display: grid; place-items: center; flex: none; width: 96px; height: 96px; border-radius: 50%; font: 500 27px var(--display); letter-spacing: -.06em; background: var(--bg-alt); color: var(--label); border: 5px solid var(--bg); outline: 1px solid var(--separator); transition: transform .25s var(--ease), outline-color .25s, box-shadow .25s; }
+    .brand-option--hilo .brand-orb { background: #ded2b8; color: #4f452d; }
+    .brand-option--smile .brand-orb { background: #c6d6cd; color: #2b4d40; }
+    .brand-option--nilah .brand-orb { background: #d8cfdf; color: #53405f; }
+    .brand-option[aria-pressed="true"] .brand-orb { outline: 2px solid var(--blue); box-shadow: 0 0 0 5px color-mix(in srgb, var(--blue) 12%, transparent); }
+    .brand-option:hover .brand-orb, .small-brand-circle:hover .brand-orb { transform: translateY(-3px); }
+    .brand-label { font-size: 12px; font-weight: 500; letter-spacing: -.02em; line-height: 1.45; text-align: center; max-width: 15ch; }
+    .brand-option[aria-pressed="true"] .brand-label { color: var(--link); }
+    .brand-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 38px; align-items: center; border: 1px solid var(--separator); border-radius: 15px; background: var(--bg-tile); padding: 42px; scroll-margin-top: 110px; }
+    .brand-panel:not([hidden]) + .brand-panel:not([hidden]) { margin-top: 20px; }
+    .brand-panel.is-active { animation: brand-panel-arrive .3s var(--ease) both; }
+    @keyframes brand-panel-arrive { from { transform: translateY(8px); } to { transform: translateY(0); } }
+    .brand-panel-copy { min-width: 0; }
+    .brand-panel-copy > .eyebrow { color: var(--link); font-size: 10px; }
+    .brand-panel h3 { font: 600 clamp(30px, 4vw, 48px)/1.1 var(--display); letter-spacing: -.055em; margin-top: 13px; }
+    .brand-panel-copy > p:not(.eyebrow) { font-size: 15px; color: var(--label-2); line-height: 1.7; margin-top: 20px; max-width: 49ch; }
+    .brand-panel .chips { margin-top: 22px; gap: 6px; }
+    .brand-panel .chips li { font-size: 10px; padding: 6px 9px; border: 1px solid var(--separator); background: var(--bg); border-radius: 5px; }
+    .brand-panel .highlights { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 28px; text-align: left; }
+    .brand-panel .highlights > div { padding: 0 13px; }
+    .brand-panel .highlights > div:first-child { padding-left: 0; }
+    .brand-panel .highlights b { font-size: 30px; white-space: nowrap; }
+    .brand-panel .highlights span { font-size: 11px; margin-left: 0; }
+    .brand-panel .link { margin-top: 27px; }
+    .brand-panel-visual { min-width: 0; display: grid; place-items: center; min-height: 260px; border-radius: 10px; overflow: hidden; background: var(--editorial-panel); }
+    .brand-panel--hilo .brand-panel-visual { background: #c9d3c3; padding: 25px 15px; }
+    .brand-panel-visual picture { width: 100%; border: 5px solid #f7f8f3; border-radius: 6px; overflow: hidden; transform: rotate(-2deg); }
+    .brand-panel-visual img { width: 100%; height: auto; }
+    .brand-panel-mark { display: grid; place-items: center; width: 160px; height: 160px; border-radius: 50%; background: var(--bg); color: var(--label); font: 500 64px var(--display); letter-spacing: -.07em; }
+    .brand-panel--smile .brand-panel-visual { background: #c6d6cd; }
+    .brand-panel--smile .brand-panel-mark { background: #afc8ba; color: #2b4d40; }
+    .brand-panel--nilah .brand-panel-visual { background: #d8cfdf; }
+    .brand-panel--nilah .brand-panel-mark { background: #c6b6d1; color: #53405f; }
+    .brand-fallback-links { padding-bottom: 24px; color: var(--link); font-size: 14px; }
+    .more-brands { margin-top: 60px; }
+    .more-brands-heading { text-align: center; }
+    .more-brands-heading .eyebrow { color: var(--link); font-size: 10px; }
+    .more-brands-heading h3 { font: 500 27px/1.2 var(--display); letter-spacing: -.04em; margin-top: 15px; }
+    .more-brand-circles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 30px 22px; margin-top: 38px; }
+    .small-brand-circle { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 7px 0; min-width: 0; }
+    .small-brand-circle .brand-orb { width: 70px; height: 70px; font-size: 19px; }
+    .small-brand-circle .brand-label { font-size: 11px; overflow-wrap: anywhere; }
+    .work-page .chips li:target { outline: 2px solid var(--link); outline-offset: 4px; color: var(--label); }
+
+    .flow-contact { background: var(--bg-alt); border-top: 1px solid var(--separator); }
+    .flow-contact > .wrap--wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 75px; align-items: center; }
+    .flow-contact .headline { margin-left: 0; }
+    .flow-contact .intro { font-size: 16px; margin-top: 25px; max-width: 42ch; }
+    .flow-contact .actions { margin-top: 30px; }
+    .contact-details { display: grid; gap: 0; min-width: 0; }
+    .contact-detail { display: grid; grid-template-columns: minmax(0, 1fr) 22px; gap: 7px 18px; padding: 22px 0; border-bottom: 1px solid var(--separator); }
+    .contact-detail:first-child { border-top: 1px solid var(--separator); }
+    .contact-detail-label { grid-column: 1; font-size: 10px; color: var(--label-2); text-transform: uppercase; letter-spacing: .1em; }
+    .contact-detail > span:nth-child(2) { grid-column: 1; font-size: clamp(15px, 1.7vw, 21px); letter-spacing: -.04em; overflow-wrap: anywhere; }
+    .contact-detail-arrow { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 24px; color: var(--link); }
+
+    @media (max-width: 1000px) {
+      .strength-grid { gap: 23px; }
+      .strength-item h3 { font-size: 18px; }
+      .oramas-story { gap: 34px; }
+      .journey-step { grid-template-columns: 44px 130px minmax(0, 1fr); gap: 23px; }
+      .brand-panel { padding: 30px; gap: 28px; }
+      .brand-panel .highlights b { font-size: 25px; }
+      .more-brand-circles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .flow-contact > .wrap--wide { gap: 40px; }
+    }
+    @media (max-width: 734px) {
+      .strength-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+      .strength-item h3 { font-size: 20px; }
+      .flow-home .section-top { display: block; }
+      .flow-home .section-top > .measure { margin-top: 20px; max-width: 50ch; }
+      .flow-home .section-top > .link { margin-top: 22px; }
+      .journey-step { grid-template-columns: 34px minmax(0, 1fr); gap: 0 20px; padding-bottom: 45px; }
+      .journey-marker { grid-column: 1; grid-row: 1 / 3; width: 30px; height: 30px; }
+      .journey-date { grid-column: 2; grid-row: 1; padding-top: 5px; max-width: none; font-size: 10px; }
+      .journey-body { grid-column: 2; grid-row: 2; padding-top: 14px; }
+      .journey-body h3 { font-size: 27px; }
+      .journey-body p { font-size: 14px; }
+      .journey-line { left: 16px; top: 16px; bottom: 100px; }
+      .oramas-story { grid-template-columns: 1fr; gap: 35px; margin-top: 30px; }
+      .oramas-photo picture { max-width: 530px; margin-inline: auto; }
+      .oramas-photo img { aspect-ratio: 1.22; }
+      .oramas-copy h3 { font-size: 34px; }
+      .oramas-copy .highlights { gap: 25px; }
+      .oramas-phases { grid-template-columns: 1fr; gap: 30px; margin-top: 43px; }
+      .oramas-services { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 25px; }
+      .brand-options { gap: 22px; padding-bottom: 30px; }
+      .brand-option { min-width: 0; flex: 1; padding-inline: 0; }
+      .brand-orb { width: 78px; height: 78px; font-size: 23px; }
+      .brand-options::before { top: 39px; }
+      .brand-panel { grid-template-columns: 1fr; gap: 28px; }
+      .brand-panel-visual { min-height: 220px; }
+      .brand-panel-copy > p:not(.eyebrow) { font-size: 14px; }
+      .brand-panel .highlights { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .brand-panel .highlights b { font-size: 29px; }
+      .brand-panel .highlights > div:nth-child(odd) { border-left: 1px solid var(--separator); }
+      .brand-panel .highlights > div:first-child { border-left: 0; }
+      .brand-panel-mark { width: 130px; height: 130px; font-size: 52px; }
+      .more-brand-circles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 18px; }
+      .flow-contact > .wrap--wide { grid-template-columns: 1fr; gap: 40px; }
+    }
+    @media (max-width: 420px) {
+      .strength-grid { gap: 28px 18px; }
+      .strength-item h3 { font-size: 18px; }
+      .strength-item p { font-size: 12px; }
+      .strength-metric { font-size: 11px; }
+      .journey-body h3 { font-size: 24px; }
+      .brand-options { gap: 12px; }
+      .brand-orb { width: 67px; height: 67px; font-size: 20px; }
+      .brand-options::before { top: 33px; }
+      .brand-label { font-size: 11px; }
+      .brand-panel { padding: 25px 20px; }
+      .brand-panel .highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 0; }
+      .brand-panel .highlights > div:nth-child(3) { grid-column: 1 / -1; padding-left: 0; border-left: 0; }
+      .brand-panel .highlights b { font-size: 31px; }
+      .more-brand-circles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 25px 14px; }
+      .small-brand-circle .brand-orb { width: 61px; height: 61px; font-size: 17px; }
+      .small-brand-circle .brand-label { font-size: 11px; }
+      .contact-detail > span:nth-child(2) { font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .journey-step.is-seen .journey-body, .brand-panel.is-active { animation: none; }
+      .journey-progress, .journey-marker, .brand-orb { transition: none; }
+      .brand-option:hover .brand-orb, .small-brand-circle:hover .brand-orb { transform: none; }
+    }
+  }
+}
