@@ -11,7 +11,15 @@ place instead of eight copies drifting apart.
 
 Runs on any Python 3.
 """
-import pathlib, html, hashlib, re
+import pathlib, html, hashlib, re, json
+
+# ── SET THIS BEFORE DEPLOYING ────────────────────────────────────────
+# Link previews (LinkedIn, WhatsApp, Slack, iMessage) and canonical URLs
+# need an absolute address. Leave it empty and those tags are omitted
+# rather than emitted wrong; the build prints a reminder.
+#   e.g. SITE = "https://karthikeya.co"
+SITE = ""
+# ─────────────────────────────────────────────────────────────────────
 
 OUT = pathlib.Path(__file__).parent
 ASSET_VERSION = hashlib.sha256(
@@ -23,8 +31,14 @@ MAIL = "karthikgadadhasu1@gmail.com"
 PHONE = "+91 63036 93144"
 PHONE_HREF = "+916303693144"
 LINKEDIN = "https://www.linkedin.com/in/karthikeya-gadadhasu"
+OG_IMAGE = "assets/img/og-card.jpg"   # 1200x630 link-preview card
 YEAR = 2026
 UPDATED = "October 2026"   # shown in the footer; bump it when you change the site
+
+# Every page the site publishes, in sitemap order.
+PAGES = ["index.html", "work.html", "resume.html", "contact.html",
+         "work/oramas.html", "work/hilo-design.html",
+         "work/smile-guard.html", "work/nilah-collective.html"]
 
 # ── icons, drawn in the SF Symbols idiom so there is no icon request ──
 ICON = {
@@ -35,6 +49,14 @@ ICON = {
  "mail":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2.8" y="5.4" width="18.4" height="13.2" rx="2.4"/><path d="m3.6 7.2 7.3 5.2a2 2 0 0 0 2.2 0l7.3-5.2"/></svg>',
 }
 
+# ── one icon per journey stage, drawn in the same line idiom as the nav ──
+JOURNEY_ICON = {
+ "cap": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2 2.6 8.9 12 13.6l9.4-4.7L12 4.2z"/><path d="M6.4 11v4.3c0 1.4 2.5 2.4 5.6 2.4s5.6-1 5.6-2.4V11"/><path d="M21.4 8.9v5"/></svg>',
+ "garment": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.4a1.7 1.7 0 1 1 1.7 1.7c-.95 0-1.7.7-1.7 1.6v.5"/><path d="m12 9.2-8.1 4.7c-.9.5-.6 1.9.5 1.9h15.2c1.1 0 1.4-1.4.5-1.9L12 9.2z"/></svg>',
+ "flag": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V3.4"/><path d="M5.5 4.4h11.2l-2.1 3.6 2.1 3.6H5.5"/></svg>',
+ "layers": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.8 9.2 4.9-9.2 4.9-9.2-4.9L12 2.8z"/><path d="m2.8 12.6 9.2 4.9 9.2-4.9"/><path d="m2.8 17.1 9.2 4.9 9.2-4.9"/></svg>',
+}
+
 NAV = [("Story", "index.html"), ("Work", "work.html"), ("Contact", "contact.html")]
 
 CHEV = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
@@ -42,8 +64,61 @@ CHEV = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 
 
 # ═══════════════════════ shared chrome ═══════════════════════
-def head(title, desc, depth=0):
+def person_jsonld():
+    """Structured data so search engines can read who this is."""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Karthikeya Gadadhasu",
+        "jobTitle": "Product, growth and operations",
+        "email": f"mailto:{MAIL}",
+        "telephone": PHONE_HREF,
+        "address": {"@type": "PostalAddress",
+                    "addressLocality": "Hyderabad",
+                    "addressRegion": "Telangana",
+                    "addressCountry": "IN"},
+        "sameAs": [LINKEDIN],
+        "alumniOf": {"@type": "CollegeOrUniversity",
+                     "name": "Marri Laxman Reddy Institute of Technology"},
+        "knowsAbout": ["Product management", "Growth marketing", "Internal platforms",
+                       "Operations", "E-commerce"],
+    }
+    if SITE:
+        data["url"] = SITE + "/"
+        data["image"] = f"{SITE}/{OG_IMAGE}"
+    return ('<script type="application/ld+json">'
+            + json.dumps(data, ensure_ascii=False) + "</script>")
+
+
+def head(title, desc, depth=0, path=""):
     up = "../" * depth
+    esc_title, esc_desc = html.escape(title), html.escape(desc)
+
+    # Link-preview and canonical tags. Absolute URLs only — relative ones are
+    # ignored by every scraper — so they appear only once SITE is filled in.
+    share = [f'<meta property="og:title" content="{esc_title}">',
+             f'<meta property="og:description" content="{esc_desc}">',
+             '<meta property="og:type" content="website">',
+             '<meta property="og:locale" content="en_IN">',
+             '<meta property="og:site_name" content="Karthikeya Gadadhasu">',
+             f'<meta name="twitter:title" content="{esc_title}">',
+             f'<meta name="twitter:description" content="{esc_desc}">']
+    if SITE:
+        page_url = f"{SITE}/{path}" if path and path != "index.html" else f"{SITE}/"
+        img = f"{SITE}/{OG_IMAGE}"
+        share += [f'<link rel="canonical" href="{page_url}">',
+                  f'<meta property="og:url" content="{page_url}">',
+                  f'<meta property="og:image" content="{img}">',
+                  '<meta property="og:image:width" content="1200">',
+                  '<meta property="og:image:height" content="630">',
+                  f'<meta property="og:image:alt" content="Karthikeya Gadadhasu — product, growth and operations">',
+                  '<meta name="twitter:card" content="summary_large_image">',
+                  f'<meta name="twitter:image" content="{img}">']
+    else:
+        share.append('<meta name="twitter:card" content="summary">')
+
+    structured = person_jsonld() + "\n" if path in ("", "index.html") else ""
+
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -51,14 +126,17 @@ def head(title, desc, depth=0):
 <script>/* apply the stored appearance before first paint, so there is no flash */
 (function(){{try{{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{html.escape(title)}</title>
-<meta name="description" content="{html.escape(desc)}">
+<title>{esc_title}</title>
+<meta name="description" content="{esc_desc}">
 <meta name="author" content="Karthikeya Gadadhasu">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C201D" media="(prefers-color-scheme: dark)">
+{chr(10).join(share)}
 <link rel="stylesheet" href="{up}assets/css/style.css?v={ASSET_VERSION}">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230071E3'/><text x='50' y='71' font-size='58' font-family='-apple-system,SF Pro Display,system-ui,sans-serif' font-weight='600' fill='%23fff' text-anchor='middle'>K</text></svg>">
-</head>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c34d28'/><text x='50' y='71' font-size='58' font-family='-apple-system,SF Pro Display,system-ui,sans-serif' font-weight='600' fill='%23fff' text-anchor='middle'>K</text></svg>">
+<link rel="apple-touch-icon" href="{up}assets/img/apple-touch-icon.png">
+<link rel="manifest" href="{up}site.webmanifest">
+{structured}</head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 """
@@ -111,8 +189,8 @@ def footer(depth=0):
       <a href="{LINKEDIN}" rel="noopener">LinkedIn</a>
     </nav>
     <p>Copyright © {YEAR} Karthikeya Gadadhasu. Hyderabad, India. Updated {UPDATED}.<br>
-    Figures are approximate and represent brand-level or company-level results delivered by
-    cross-functional teams I led or contributed to, not results attributable to me alone.</p>
+    Figures are approximate and are company-level results, delivered by teams I was part of.
+    They are not mine alone.</p>
   </div>
 </footer>
 """
@@ -286,12 +364,13 @@ def brand_logo(name, fallback, depth=0):
     return html.escape(fallback)
 
 
+# Listed in the order they appear in the platform's own sidebar.
 MODULES_23 = [
- "Catalogue V2", "Design Catalogue", "Collections", "Fabrics", "Masters",
- "Leads CRM", "Customers", "POS", "Marketing", "Franchises",
- "Production", "Sourcing", "Outsource Vendors", "Inventory",
- "Fulfilment", "Returns", "Delayed Reporting",
- "Finance", "GST", "Hiring", "Team Access", "AI Chats", "Style Assist",
+ "My Tasks", "Overview", "Catalogue V2", "Design Catalogue", "Inventory",
+ "POS", "Marketing", "Production", "Fulfillment", "Delayed Reporting",
+ "Collections", "Customers", "Leads CRM", "Fabrics", "Outsource Vendors",
+ "Masters", "Returns", "GST", "Finance", "Franchises",
+ "AI Chats", "Hiring", "Team Access",
 ]
 assert len(MODULES_23) == 23, len(MODULES_23)
 
@@ -303,6 +382,96 @@ SPINE = [
  ("Customer", "The history that makes the next sale cheaper than the first."),
  ("Fulfilment", "Dispatch closes the loop and writes back to the record."),
 ]
+
+ROLES = ["Product management", "Performance marketing", "Business development",
+         "Account management", "Project management", "Hiring",
+         "Operations and SOPs", "Content", "E-commerce", "Positioning and pricing"]
+
+# One proof block per role, shown under the ring while the ball rests on
+# that role. Same order as ROLES. Each entry is (headline figure, what it
+# counts, up to three short stat chips). There is deliberately no sentence:
+# the figure counts up when the ball lands and the chips pop in after it,
+# so the numbers do the talking. Every number here is already published
+# elsewhere on the site — the case studies, the résumé, the verified
+# volumes — so when one changes there, change it here too. Keep labels
+# to a few words and chips under about 24 characters.
+PROOF = [
+ ("23", "modules, PRDs by me",
+  ["38 people use it daily", "19,405 orders", "32,233 customers"]),
+ ("₹1.05 Cr", "of media, run by me",
+  ["203.8M impressions", "2.23M clicks", "₹4.71 a click"]),
+ ("100+", "pitches at Oramas",
+  ["20+ client brands", "₹10L+ MRR, from zero", "stayed on through delivery"]),
+ (str(len(BRANDS) + 4), "brands worked with",
+  ["20+ client accounts", "key accounts I brought in", "scope, timelines, relationship"]),
+ ("20+", "client projects",
+  ["3 surfaces sequenced", "23 modules, PRD to live", "first brief to handover"]),
+ ("25+", "person team, from three",
+  ["100+ interviews", "tele-calling team hired", "lead-quality process written"]),
+ ("38", "people in the system daily",
+  ["SOPs and tracking, Oramas", "27,684 line items", "client reporting in place"]),
+ ("10M+", "organic views",
+  ["Wedding Mela, 5 grooms", "12+ sale campaigns", "3 catalogue shoots"]),
+ ("~₹7 Cr", "brand revenue, two years",
+  ["10+ storefront rebuilds", "Nilah's store, end to end", "site books, store sells"]),
+ ("₹1 Cr+", "from ₹3L of ads",
+  ["Nilah: B2B, not gift-shoppers", "Smile Guard pricing reworked", "growth strategy, Nilah"]),
+]
+assert len(PROOF) == len(ROLES), (len(PROOF), len(ROLES))
+
+
+def role_ring():
+    """The hero visual: the portrait in the middle, the ten roles as dots on a
+    ring around it, each joined to the centre by a spoke, and a ball that
+    travels the ring stopping at every role. There are no labels around the
+    ring. As the ball goes round, an accent arc fills the track behind it;
+    when it lands, the dot pulses and the counter underneath names the role,
+    counts its headline figure up from zero and pops in two or three stat
+    chips. Geometry is in viewBox units (0-100) so it scales with the
+    column. Styles live in style.css under 'Role ring'; the motion is CSS,
+    and main.js only animates the digits."""
+    import math
+    # The dots sit at r=42 of a 100-unit box, so the ring fills the column
+    # now that no labels need room around it. The ball in style.css rides the
+    # same radius (top: 8% = 50 - 42), and the portrait is 36% wide (r=18),
+    # so the spokes start at its edge. The progress arc shares the radius; its
+    # dasharray in style.css is that circle's circumference, 2π × 42.
+    n, r_ring, r_portrait = len(ROLES), 42, 18
+    svg = ['<svg class="ring__svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">',
+           f'<circle class="ring__trackline" cx="50" cy="50" r="{r_ring}"/>',
+           f'<circle class="ring__progress" cx="50" cy="50" r="{r_ring}"/>']
+    for i in range(n):
+        a = math.radians(-90 + 360 * i / n)
+        c, s = math.cos(a), math.sin(a)
+        x, y = 50 + r_ring * c, 50 + r_ring * s
+        # the first role's dot and spoke carry a class so the no-motion and
+        # print styles can light them without relying on the inline --i
+        first = " ring__first" if i == 0 else ""
+        svg.append(f'<line class="ring__spoke{first}" style="--i:{i}" x1="{50 + r_portrait * c:.2f}" '
+                   f'y1="{50 + r_portrait * s:.2f}" x2="{x:.2f}" y2="{y:.2f}"/>')
+        svg.append(f'<circle class="ring__pulse" style="--i:{i}" cx="{x:.2f}" cy="{y:.2f}" r="1.7"/>')
+        svg.append(f'<circle class="ring__dot{first}" style="--i:{i}" cx="{x:.2f}" cy="{y:.2f}" r="1.7"/>')
+    svg.append("</svg>")
+    portrait = ('<img class="ring__portrait" src="assets/img/karthikeya-portrait-560.jpg" '
+                'srcset="assets/img/karthikeya-portrait-560.jpg 560w, assets/img/karthikeya-portrait.jpg 860w" '
+                'sizes="150px" width="560" height="700" alt="Karthikeya Gadadhasu" decoding="async">')
+    proof = []
+    for i, (role, (figure, counts, chips_)) in enumerate(zip(ROLES, PROOF)):
+        chip_items = "".join(f'<li style="--k:{k}">{html.escape(chip)}</li>' for k, chip in enumerate(chips_))
+        proof.append(
+            f'<li style="--i:{i}">'
+            f'<p class="ring__role"><span class="ring__index">{i + 1:02d} / {n}</span>{html.escape(role)}</p>'
+            f'<p class="ring__value"><b>{html.escape(figure)}</b> <span>{html.escape(counts)}</span></p>'
+            f'<ul class="ring__chips">{chip_items}</ul>'
+            '</li>')
+    return ('<figure class="ring-figure"><div class="ring" role="img" '
+            'aria-label="Ten roles around one person: ' + ", ".join(ROLES) + '">'
+            + "".join(svg)
+            + '<div class="ring__arm" aria-hidden="true"><span class="ring__ball"></span></div>'
+            + portrait
+            + '</div><ol class="ring__proof" aria-label="What each role produced">'
+            + "".join(proof) + '</ol></figure>')
+
 
 PLATES = [
  ("oramas-team", 588, 618,
@@ -322,14 +491,14 @@ SKILLS = [
   "Internal platforms and tools, workflow and systems design, product strategy, "
   "roadmapping, PRDs and delivery, e-commerce (Shopify), AI-assisted products"),
  ("Strategy and business",
-  "Business strategy, growth strategy, go-to-market, pricing and positioning, "
-  "business development, strategic planning"),
+  "Growth strategy, go-to-market, pricing and positioning, business development, "
+  "pitching and scoping"),
  ("Growth and marketing",
-  "Performance marketing, Meta Ads, conversion, campaign and sale calendars, "
-  "content and social strategy, lead generation and lead quality"),
+  "Performance marketing, Meta Ads and Google Ads, conversion, campaign and sale "
+  "calendars, content and social strategy, lead generation and lead quality"),
  ("Operations and team",
-  "Team building and management, cross-functional leadership, stakeholder "
-  "management, hiring, process and SOP design, client and account management"),
+  "Hiring, onboarding, cross-functional coordination, stakeholder management, "
+  "process and SOP design, client and account management"),
 ]
 
 
@@ -378,25 +547,25 @@ def inline_story_photo(stem, w, h, alt, caption, sizes):
 def build_agency_story():
     stages = [
         ("Win the work", "Business development", "From a conversation to a clear scope.",
-         "I worked across pitches, scopes and client relationships, and stayed involved as the work moved into delivery.",
-         ["Understand the brief", "Shape the scope", "Carry it into delivery"],
+         "I pitched, wrote scopes and looked after the client relationship. When a pitch converted, I stayed on the account as the work moved into delivery.",
+         ["Understand the brief", "Write the scope", "Stay on it through delivery"],
          ["Pitch", "Scope", "Client"], "100+", "Pitches made"),
         ("Organize delivery", "Delivery systems", "Make the work repeatable.",
-         "When delivery depended on people remembering everything, I built SOPs, tracking and client reporting to give the team a shared way to work.",
+         "When delivery depended on people remembering things, I wrote the SOPs, set up the tracking and the client reports, so the team had one way of working.",
          ["Write down the process", "Track the work", "Report back to clients"],
-         ["SOPs", "Tracking", "Reporting"], "20+", "Accounts managed"),
-        ("Build the team", "Hiring and operations", "Build capacity around the systems.",
-         "I helped hire against the systems we had built, rather than only against the backlog. The team grew to 25+ people, including freelancers.",
-         ["Identify the capacity needed", "Hire around the work", "Hand over with a process"],
+         ["SOPs", "Tracking", "Reporting"], "20+", "Client accounts"),
+        ("Build the team", "Hiring and operations", "Hire for the work we had written down.",
+         "I helped with hiring as the team grew to 25+ people including freelancers, and made sure new people had a written process to follow.",
+         ["Work out what capacity we needed", "Help hire for it", "Hand work over with a process"],
          ["Hiring", "Systems", "Handover"], "25+", "People, including freelancers"),
     ]
     out = [f"""<section class="section oramas-build agency-story" id="oramas" aria-labelledby="oramas-title">
 <div class="wrap--wide">
   <div class="section-top"><div><p class="section-label">03 / Building Oramas</p>
-  <h2 class="headline-sm" id="oramas-title">First, win the work.<br>Then, build what holds it together.</h2></div>
+  <h2 class="headline-sm" id="oramas-title">Oramas, from the first hire.</h2></div>
   <a class="link" href="work/oramas.html">The full story <span aria-hidden="true">↗</span></a></div>
   <div class="agency-intro"><div><p class="eyebrow">From the first employee onward</p>
-  <p>We started with the founders, me, and no delivery layer. My role grew across business development, delivery systems and hiring as Oramas became a tech and marketing agency.</p>
+  <p>It started as the two founders and me. I pitched, then did the delivery for what we won, then wrote down how we did it so other people could. As Oramas grew into tech and marketing work, my part was business development, the delivery process and hiring.</p>
   <p class="agency-instruction">Explore the three parts of that work below.</p></div>
   <figure>{pic("oramas-team",588,618,"The Oramas team on site at a brand activation",small=500,sizes="(max-width:734px) 90vw, 320px")}<figcaption>The team, on site.</figcaption></figure></div>
   <div class="agency-explorer" data-brand-explorer>
@@ -423,7 +592,7 @@ def build_contribution_directory():
     names = ["Hilo Design", "Oramas", "Smile Guard", "Nilah Collective", *BRANDS]
     cases = {case["name"]:(slug,case) for slug,case in CASES.items()}
     out = ["""<section class="section home-brands contribution-section" id="brands" aria-labelledby="brands-title"><div class="wrap--wide">
-<div class="section-top"><div><p class="section-label">04 / The work behind the logos</p><h2 class="headline-sm" id="brands-title">A brand is the starting point.<br>Here’s where I came in.</h2></div><p class="body dim measure">Choose a brand to explore my contribution, then visit its website or Instagram.</p></div>
+<div class="section-top"><div><p class="section-label">04 / The brands</p><h2 class="headline-sm" id="brands-title">Twenty-four brands.<br>Here’s what I did on each.</h2></div><p class="body dim measure">Pick a brand to see my part in it, then visit its website or Instagram.</p></div>
 <div class="contribution-explorer" data-brand-explorer>
 <div class="directory-options" id="brand-directory" data-brand-options hidden aria-label="Choose a brand to see my contribution">"""]
     for i,name in enumerate(names):
@@ -442,9 +611,9 @@ def build_contribution_directory():
                 out.append(f'<li><h4>{html.escape(title)}</h4><p>{html.escape(body)}</p></li>')
             out.append('</ul><a class="link" href="work/'+slug+'.html">Read the full case study <span aria-hidden="true">↗</span></a>')
         elif name == "Zoh Aesthetic Clinic":
-            out.append('<p class="contribution-summary">Performance marketing focused on clinic lead generation.</p><ul class="contribution-work"><li><h4>Lead quality</h4><p>Worked on generating clinic appointments, with the emphasis on real appointments rather than cheap clicks.</p></li></ul><a class="link" href="work.html#'+brand_id(name)+'">Explore my wider growth work <span aria-hidden="true">↗</span></a>')
+            out.append('<p class="contribution-summary">Performance marketing for clinic lead generation, through Oramas.</p><ul class="contribution-work"><li><h4>Lead quality</h4><p>Ran the ads for clinic appointments and measured them on appointments booked, not on clicks.</p></li></ul><a class="link" href="work.html#'+brand_id(name)+'">See the rest of the growth work <span aria-hidden="true">↗</span></a>')
         else:
-            out.append(f'<p class="contribution-summary">Part of the brand portfolio I worked with through Oramas.</p><div class="contribution-invite"><h4>Let’s talk about this work.</h4><p>Get in touch for a walkthrough of my contribution to {html.escape(name)}.</p><a class="link" href="mailto:{MAIL}?subject=Work%20at%20{html.escape(name.replace(" ","%20"),quote=True)}">Ask me about this project <span aria-hidden="true">↗</span></a></div>')
+            out.append(f'<p class="contribution-summary">One of the brands I worked with through Oramas, mostly on performance marketing and account management.</p><div class="contribution-invite"><h4>Ask me about it.</h4><p>I can walk you through what I did for {html.escape(name)} and what came of it.</p><a class="link" href="mailto:{MAIL}?subject=Work%20at%20{html.escape(name.replace(" ","%20"),quote=True)}">Email me about this <span aria-hidden="true">↗</span></a></div>')
         links=brand_links(name)
         if links:
             out.append('<div class="contribution-destinations"><p class="eyebrow">Explore the brand</p>'+links+'</div>')
@@ -456,8 +625,9 @@ def build_contribution_directory():
 # ═══════════════════════════ HOME ════════════════════════════
 def build_home():
     p = [head("Karthikeya Gadadhasu — product and growth",
-              "Business understanding, product delivery, growth and operations. My journey "
-              "from Hilo Design to helping build Oramas, and the brands I worked with.")]
+              "Product, growth and operations. Two years at Hilo Design and Oramas, starting "
+              "as an intern, and the brands I worked with along the way.",
+              path="index.html")]
     p.append(nav(current="index.html"))
     p.append('<main id="main" class="home-page flow-home">')
 
@@ -465,25 +635,20 @@ def build_home():
     p.append(f"""<section class="hero home-hero wrap--wide">
   <div class="hero-copy">
     <p class="eyebrow">Product · Growth · Operations</p>
-    <h1 class="headline-xl">I take the part of a business <em>nobody owns yet.</em></h1>
-    <p class="intro dim measure-lg">Product and growth. In two years: the operating system a
-      menswear brand runs on, the ad account that fills it, and the people who work it.</p>
+    <h1 class="headline-xl">I end up with<br>the work<br><em>nobody owns yet.</em></h1>
+    <p class="intro dim measure-lg">Product, growth and operations at a menswear brand and the
+      agency that grew next to it. Two years so far, starting as an intern.</p>
     <div class="actions">
       <a class="btn" href="work.html">See the work <span aria-hidden="true">↗</span></a>
       <a class="link" href="contact.html">Get in touch</a>
     </div>
   </div>
-  <div class="hero-visual">
-    <figure class="portrait-frame">
-      {pic("karthikeya-portrait", 860, 1075, "Karthikeya Gadadhasu",
-           small=560, sizes="(max-width:734px) 88vw, 42vw", lazy=False)}
-      <figcaption>Karthikeya Gadadhasu <span>Hyderabad, India</span></figcaption>
-    </figure>
-    <span class="portrait-note" aria-hidden="true">Business ×<br>product × growth</span>
+  <div class="hero-visual hero-visual--ring">
+    {role_ring()}
   </div>
   <div class="hero-bottom">
     <p class="availability"><span aria-hidden="true"></span>Open to work · Hyderabad or remote</p>
-    <p class="hero-disciplines">Business understanding. Product delivery. People.</p>
+    <p class="hero-disciplines">Hilo Design and Oramas, Hyderabad, since July 2024.</p>
   </div>
 </section>""")
 
@@ -495,16 +660,20 @@ def build_home():
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m3 9v-2a6 6 0 0 0-2-4.5"/></svg>',
     ]
     strengths = [
-        ("Business understanding", "Find the problem, understand the business impact, and turn it into a plan.", "100+ pitches made"),
-        ("Product delivery", "Work from flows and PRDs through design, development, testing and user feedback.", "23 modules shipped"),
-        ("Growth in practice", "Connect campaigns, lead quality, storefronts and the teams that turn interest into business.", "₹97L+ media managed"),
-        ("Teams and operations", "Build the hiring, SOPs and delivery systems that help a growing team work together.", "25+ person team"),
+        ("Understanding the business", "Start from how the business actually makes money, then write the plan.", "100+ pitches at Oramas"),
+        ("Product delivery", "Map the flows, write the PRDs, then stay through the build, the testing and the rollout.", "PRDs for 23 modules"),
+        ("Running growth", "Campaigns, lead quality, the storefront, and the tele-calling team that turns enquiries into appointments.", "₹1.05 Cr of media run"),
+        ("Hiring and process", "SOPs, tracking and the hiring that lets a small team take on more work.", "Helped hire to 25+"),
     ]
     p.append('<section class="section home-strengths" id="strengths" aria-labelledby="strengths-title">'
              '<div class="wrap--wide"><div class="section-top"><div>'
-             '<p class="section-label">01 / What I bring</p>'
-             '<h2 class="headline-sm" id="strengths-title">One person. A few connected strengths.</h2>'
-             '</div></div><div class="strength-grid">')
+             '<p class="section-label">01 / What I do</p>'
+             '<h2 class="headline-sm" id="strengths-title">Four kinds of work, two years in.</h2>'
+             '</div><figure class="media-intro-photo">'
+             '<a href="assets/img/karthikeya-media.jpg" target="_blank" rel="noopener" aria-label="Open full photo of Karthikeya speaking to the media">'
+             '<picture><source type="image/webp" srcset="assets/img/karthikeya-media-400.webp 400w, assets/img/karthikeya-media.webp 727w" sizes="180px">'
+             '<img src="assets/img/karthikeya-media-400.jpg" width="727" height="1280" alt="Karthikeya speaking to reporters holding microphones" loading="lazy" decoding="async"></picture></a>'
+             '<figcaption>Speaking to the media.</figcaption></figure></div><div class="strength-grid">')
     for icon, (title, body, metric) in zip(strength_icons, strengths):
         p.append(f'<article class="strength-item"><span class="strength-icon" aria-hidden="true">{icon}</span>'
                  f'<h3>{html.escape(title)}</h3><p>{html.escape(body)}</p>'
@@ -516,31 +685,50 @@ def build_home():
   <div class="wrap--wide">
     <div class="section-top"><div>
       <p class="section-label">02 / My journey</p>
-      <h2 class="headline-sm" id="journey-title">A degree. A real business.<br>Then a business to help build.</h2>
-    </div><p class="body dim measure">Each step gave me a different part of the same problem: how to turn an idea into something that works.</p></div>
+      <h2 class="headline-sm" id="journey-title">College, an internship that turned<br>into a job, and an agency three months later.</h2>
+    </div><p class="body dim measure">Four steps so far. The second and third are still running.</p></div>
     <div class="journey-track" data-journey>
       <div class="journey-line" aria-hidden="true"><span class="journey-progress" data-journey-progress></span></div>
-      <article class="journey-step" data-journey-step>
-        <span class="journey-marker" aria-hidden="true">01</span>
+      <article class="journey-step" data-journey-step data-side="right">
+        <span class="journey-marker" aria-hidden="true">{JOURNEY_ICON["cap"]}<i>01</i></span>
         <p class="journey-date">2021 — 2024 / College</p>
-        <div class="journey-body"><h3>Learning to bring people around an idea.</h3>
-          <p>Computer science at Marri Laxman Reddy Institute of Technology, Hyderabad. I founded the E-Cell and served as Vice President, working on events, teams and sponsors. Best Entrepreneurship Idea, 2024.</p>
+        <div class="journey-body"><h3>College, and the E-Cell.</h3>
+          <p>Computer science at Marri Laxman Reddy Institute of Technology, Hyderabad. I started the Entrepreneurship Cell with a few friends and was its Vice President: events, teams, sponsors. We won Best Entrepreneurship Idea in 2024.</p>
+          <figure class="college-journey-photo">
+            <a href="assets/img/karthikeya-college.jpg" target="_blank" rel="noopener" aria-label="Open full college group photo">
+              <picture>
+                <source type="image/webp" srcset="assets/img/karthikeya-college-640.webp 640w, assets/img/karthikeya-college.webp 1280w" sizes="(max-width:734px) 80vw, 650px">
+                <img src="assets/img/karthikeya-college.jpg" srcset="assets/img/karthikeya-college-640.jpg 640w, assets/img/karthikeya-college.jpg 1280w" sizes="(max-width:734px) 80vw, 650px" width="1280" height="853" alt="Karthikeya with fellow students in front of a Literary and Arts Club display during college" loading="lazy" decoding="async">
+              </picture>
+            </a>
+            <figcaption>With fellow students at college.</figcaption>
+          </figure>
         </div>
       </article>
-      <article class="journey-step" data-journey-step>
-        <span class="journey-marker" aria-hidden="true">02</span>
+      <article class="journey-step" data-journey-step data-side="left">
+        <span class="journey-marker" aria-hidden="true">{JOURNEY_ICON["garment"]}<i>02</i></span>
         <p class="journey-date">July 2024 / Hilo Design</p>
-        <div class="journey-body"><h3>Understanding the business from the floor up.</h3>
-          <p>I joined Hilo Design as a product intern, straight out of college. The first three months were order management and fulfilment for a make-to-order menswear brand running on WhatsApp, paper and memory.</p>
-          <p>That became product work: mapping flows, writing PRDs, working with designers and developers, testing, rolling out and learning from users.</p>
+        <div class="journey-body"><h3>Product intern<br>at Hilo Design.</h3>
+          <p>I joined straight out of college. The first three months were order management and fulfilment for a make-to-order menswear brand that ran on WhatsApp, paper and memory.</p>
+          <p>After that it turned into product work: mapping how an order moved through the business, writing the PRDs, working with the designer and the developer, testing, and rolling things out to the floor.</p>
         </div>
       </article>
-      <article class="journey-step journey-step--oramas" data-journey-step>
-        <span class="journey-marker" aria-hidden="true">03</span>
+      <article class="journey-step journey-step--oramas" data-journey-step data-side="right">
+        <span class="journey-marker" aria-hidden="true">{JOURNEY_ICON["flag"]}<i>03</i></span>
         <p class="journey-date">Late 2024 / Oramas</p>
-        <div class="journey-body"><h3>A founder started an agency.<br>I became its first employee.</h3>
-          <p>One of Hilo Design’s founders started Oramas about three months after I joined. I took responsibility across both businesses, helping build the agency while continuing the Hilo work.</p>
-          <a class="link" href="#oramas">Here’s what came next <span aria-hidden="true">↓</span></a>
+        <div class="journey-body"><h3>Oramas starts. I’m the first hire.</h3>
+          <p>About three months after I joined, one of Hilo Design’s founders started Oramas, a content and performance agency. I was its first employee, which meant doing whatever it needed that month, while keeping the Hilo work going.</p>
+          <a class="link" href="#oramas">How I helped build it <span aria-hidden="true">↓</span></a>
+        </div>
+      </article>
+      <article class="journey-step" data-journey-step data-side="left">
+        <span class="journey-marker" aria-hidden="true">{JOURNEY_ICON["layers"]}<i>04</i></span>
+        <p class="journey-date">2025 — 2026 / Hilo and Oramas</p>
+        <div class="journey-body"><h3>Both jobs, at the same time.</h3>
+          <p>The platform went live and became what the brand runs on. I rolled it out in person to a floor that had never used software; today 38 people use it daily and it holds 19,405 orders and 32,233 customer records. I also look after the storefront and the ad account, which has run about ₹1 crore of media.</p>
+          <p>At Oramas the team grew to 25+ and the client list passed twenty brands at ₹10L+ a month. Two of those clients, Smile Guard and Nilah Collective, became projects I worked on directly.</p>
+          <p>The pattern so far: pick up the part nobody is doing, get it working, write down how, and hand it over.</p>
+          <a class="link" href="work.html">See the work <span aria-hidden="true">↗</span></a>
         </div>
       </article>
     </div>
@@ -555,9 +743,9 @@ def build_home():
   <div class="wrap--wide">
     <div class="contact-copy">
       <p class="section-label">05 / What’s next</p>
-      <h2 class="headline" id="home-contact-title">Let’s build the<br>next chapter.</h2>
-      <p class="intro dim measure">I’m looking for a full-time role in Founder’s Office, Chief of Staff or Growth. Based in Hyderabad, open to remote work.</p>
-      <div class="actions"><a class="btn" href="mailto:{MAIL}">Let’s talk <span aria-hidden="true">↗</span></a><a class="link" href="resume.html">View my résumé</a></div>
+      <h2 class="headline" id="home-contact-title">What I’m<br>looking for.</h2>
+      <p class="intro dim measure">A full-time role in a Founder’s Office, as Chief of Staff, or in Growth. Based in Hyderabad, open to remote.</p>
+      <div class="actions"><a class="btn" href="mailto:{MAIL}">Email me <span aria-hidden="true">↗</span></a><a class="link" href="resume.html">View my résumé</a></div>
     </div>
     <div class="contact-details">
       <a class="contact-detail" href="mailto:{MAIL}"><span class="contact-detail-label">Email</span><span>{MAIL}</span><span class="contact-detail-arrow" aria-hidden="true">↗</span></a>
@@ -577,20 +765,21 @@ ENGAGEMENTS = [
   dict(slug="oramas", name="Oramas", mark="OR", tint="#0071E3",
        sector="Tech and marketing agency", when="2024 — Present",
        href="work/oramas.html",
-       tile="The company I helped build. I was the first employee; it's a 25+ person team now.",
-       line="I was the first employee. Two years later it's a 25+ person team, and I built the "
-            "business development, the delivery systems and the hiring that got it there.",
+       tile="The agency I joined as its first employee. It's a 25+ person team now.",
+       line="I was the first employee. Two years later it's a 25+ person team. I did the "
+            "pitching early on, wrote the delivery process, and helped with the hiring.",
        out=[("25+", "Person team"), ("₹10L+", "MRR, from zero"),
-            ("100+", "Pitches made"), ("20+", "Accounts managed")]),
+            ("100+", "Pitches made"), ("20+", "Client accounts")]),
   dict(slug="hilo-design", name="Hilo Design", mark="HD", tint="#C9852F",
        sector="Premium menswear, made to order", when="July 2024 — Present",
        href="work/hilo-design.html",
-       tile="A brand where production is the whole business. I built the system it runs on, "
-            "then ran the ad account and the sale calendar on top of it.",
-       line="Everything ships made to order, so production is the whole business. I built the "
-            "system it runs on, then ran the ad account and the sale calendar on top of it.",
-       out=[("23", "Modules shipped"), ("₹97L+", "Media managed"),
-            ("~₹7 Cr", "Revenue, two years"), ("12–13", "Sale campaigns run")]),
+       tile="Where I started, as a product intern. I wrote the PRDs for the system it runs "
+            "on, and I run the ad account and the sale calendar.",
+       line="Everything is made to order, so production is the whole business. I wrote the "
+            "PRDs for the system it now runs on, and I run the storefront, the ad account and "
+            "the sale calendar.",
+       out=[("23", "Modules, PRDs by me"), ("₹1.05 Cr", "Media run"),
+            ("~₹7 Cr", "Brand revenue, two years"), ("19,405", "Orders on the platform")]),
   dict(slug="smile-guard", name="Smile Guard", mark="SG", tint="#2BA89A",
        sector="AI dental platform", when="Nov 2025 — Mar 2026",
        href="work/smile-guard.html",
@@ -598,7 +787,7 @@ ENGAGEMENTS = [
             "end of it. Three surfaces, one patient.",
        line="An AI platform that reads a scan of your teeth, tells you what's wrong, and puts "
             "a doctor on the other end of it. Three surfaces, one patient, one small team.",
-       out=[("3", "Surfaces scoped"), ("1", "Pricing model rebuilt"),
+       out=[("3", "Surfaces scoped"), ("1", "Pricing model reworked"),
             ("E2E", "Patient journey mapped")]),
   dict(slug="nilah-collective", name="Nilah Collective", mark="NC", tint="#8E6BD0",
        sector="Custom gifting, business to business", when="2024 — 2025",
@@ -607,24 +796,24 @@ ENGAGEMENTS = [
             "a budget with no room to miss.",
        line="It looks direct-to-consumer and earns business-to-business. The job was finding "
             "the buyer who places one order worth a hundred of the others.",
-       out=[("₹3L", "Ad budget"), ("₹1 Cr+", "Revenue generated"),
+       out=[("₹3L", "Ad budget"), ("₹1 Cr+", "In orders that followed"),
             ("B2B", "Where the volume sat")]),
   dict(slug=None, name=f"{len(BRANDS)} more brands", mark=f"+{len(BRANDS)}", tint=None,
-       sector="Across the book", when="2024 — 2026", href=None, tile="",
-       line="The rest of the portfolio I ran through Oramas, across healthcare, beauty, "
+       sector="Through Oramas", when="2024 — 2026", href=None, tile="",
+       line="The rest of the brands I worked with through Oramas, across healthcare, beauty, "
             "jewellery, food, events and retail.",
-       out=[(str(len(BRANDS)), "Additional brands"), ("100+", "Pitched in total"),
-            ("20+", "Accounts managed")],
+       out=[(str(len(BRANDS)), "More brands"), ("100+", "Pitches in total"),
+            ("20+", "Client accounts")],
        jobs=[("Growth strategy",
               "Where each brand should compete, what it should be known for, and which lever "
-              "deserved the budget first."),
+              "to put budget behind first."),
              ("Performance marketing",
-              "In the ad accounts. Clinic lead generation for Zoh Aesthetics was the clearest "
-              "win — real appointments, not just cheap clicks."),
+              "In the ad accounts. The clearest result was clinic lead generation for Zoh "
+              "Aesthetic Clinic, measured on appointments booked."),
              ("E-commerce",
-              "Storefronts and the path from first click to a completed order."),
+              "Storefronts, and the path from first click to a completed order."),
              ("Content strategy",
-              "What got made, for whom, and on what cadence."),
+              "What got made, for whom, and how often."),
              ("Websites and SEO",
               "Site, search and branding for a restaurant brand, end to end.")],
        brands=True),
@@ -639,7 +828,7 @@ WORK_RESPONSIBILITIES = [
  ("business-development", "Business Development", "Pitches, client relationships and carrying new business into delivery.", [("oramas",[0,1])]),
  ("strategy", "Strategy & Positioning", "Defining the audience, the proposition and where to focus the business.", [("nilah-collective",[1]),("smile-guard",[2,3])]),
  ("creative-direction", "Creative Direction", "Shaping concepts, shoots and the creative work around the brand.", [("hilo-design",[7]),("oramas",[3]),("smile-guard",[1])]),
- ("account-management", "Account Management", "Owning client context, scope, timelines and the ongoing relationship.", [("oramas",[1])]),
+ ("account-management", "Account Management", "Looking after client context, scope, timelines and the ongoing relationship.", [("oramas",[1])]),
  ("delivery-systems", "Delivery Systems & Operations", "Processes, tracking and internal systems that make work repeatable.", [("oramas",[5]),("hilo-design",[0,2])]),
  ("marketing", "Marketing & Content", "Content production, campaign planning and the work that brings a brand to market.", [("oramas",[3]),("hilo-design",[5]),("smile-guard",[5])]),
  ("ecommerce", "E-commerce & Websites", "Storefronts and the journey from an enquiry to a purchase or qualified brief.", [("hilo-design",[3]),("nilah-collective",[0])]),
@@ -651,7 +840,7 @@ WORK_RESPONSIBILITIES = [
 WORK_GROUPS = [
  ("product-projects", "Product & Projects", "From understanding the business to coordinating the product and making it usable.", ["product-management", "project-management", "ecommerce", "user-experience"], ["Product management", "Project management", "User experience & adoption", "Websites & e-commerce"]),
  ("growth-marketing", "Growth & Marketing", "Campaigns, content and creative work connected to acquisition and growth.", ["performance-marketing", "marketing", "creative-direction"], ["Performance marketing", "Content", "Campaigns", "Creative direction"]),
- ("business-clients", "Business & Clients", "Winning work and owning the relationship as it moves into delivery.", ["business-development", "account-management"], ["Business development", "Account management"]),
+ ("business-clients", "Business & Clients", "Winning work and looking after the relationship as it moves into delivery.", ["business-development", "account-management"], ["Business development", "Account management"]),
  ("strategy-commercial", "Strategy & Commercial", "Choosing the audience, the positioning and how the business earns.", ["strategy", "pricing"], ["Positioning", "Growth strategy", "Pricing"]),
  ("people-hiring", "People & Hiring", "Building teams around the work the business needs to deliver.", ["hiring"], ["Recruitment", "Onboarding", "Team building"]),
  ("systems-operations", "Systems & Operations", "Making day-to-day work visible, repeatable and easier to coordinate.", ["delivery-systems"], ["SOPs", "Tracking", "Reporting", "Delivery systems"]),
@@ -698,18 +887,18 @@ def build_work_roles():
 
 def build_work():
     p = [head("Work — Karthikeya Gadadhasu",
-              "The company I helped build and the client programmes I ran through it: "
-              "Oramas, Hilo Design, Smile Guard and Nilah Collective.")]
+              "Hilo Design, Oramas, and the client work that came through Oramas: Smile Guard, "
+              "Nilah Collective and twenty more brands.", path="work.html")]
     p.append(nav(current="work.html"))
     p.append('<main id="main" class="work-page">')
     p.append('<noscript><style>.work-page .entry{display:block!important}.work-page .entry+.entry{margin-top:64px}</style></noscript>')
-    p.append("""<section class="hero wrap center" style="padding-bottom:0">
-  <h1 class="headline-xl">Explore my work.</h1>
-  <p class="intro dim measure" style="margin-top:20px">Start with a company, or explore what I handled across product, growth, marketing and operations.</p>
-  <p class="work-view-note">Oramas is the agency I helped build. The other companies are client work.</p>
+    p.append("""<section class="hero wrap work-top">
+  <h1 class="headline-xl">The work.</h1>
+  <p class="work-sub">Pick a company, then what I did there. Hilo Design is where I started.
+    Oramas is the agency I joined three months later. The rest came through Oramas.</p>
 </section>""")
 
-    p.append('<div class="work-view-switch" role="group" aria-label="Browse work by" hidden><button type="button" data-work-mode="company" aria-controls="work-company-view" aria-pressed="true">By company</button><button type="button" data-work-mode="roles" aria-controls="work-role-view" aria-pressed="false">By responsibility</button></div>')
+    p.append('<div class="wrap work-switch-row"><div class="work-view-switch" role="group" aria-label="Browse work by" hidden><button type="button" data-work-mode="company" aria-controls="work-company-view" aria-pressed="true">By company</button><button type="button" data-work-mode="roles" aria-controls="work-role-view" aria-pressed="false">By responsibility</button></div></div>')
     p.append('<div id="work-company-view" data-work-view="company" aria-label="Work by company">')
     p.append('<section class="section--tight wrap--wide"><div class="picker">')
     for i, e in enumerate(ENGAGEMENTS):
@@ -756,21 +945,22 @@ def build_work():
             details.append(f'<div class="jobdetail"><p>{body}</p></div>')
 
         p.append(f"""<article class="entry">
-  <div class="center">
-    <p class="eyebrow">{html.escape(e['sector'])}</p>
-    <h2 class="headline-sm">{html.escape(e['name'])}</h2>
-    <p class="body-lg dim measure" style="margin-top:14px">{html.escape(e['line'])}</p>
-    <p class="caption" style="margin-top:12px">{html.escape(e['when'])}</p>
-  </div>
-  <div style="margin-top:clamp(38px,5vw,56px)">{highlights(e['out'])}</div>
-  <div class="jobs center" style="margin-top:clamp(38px,5vw,56px)">
-    <p class="caption" style="margin-bottom:14px">What I did there</p>
+  <header class="entry__head">
+    <h2 class="entry__name">{html.escape(e['name'])}</h2>
+    <p class="entry__meta">{html.escape(e['sector'])} <span aria-hidden="true">·</span> {html.escape(e['when'])}</p>
+    <p class="entry__line">{html.escape(e['line'])}</p>
+  </header>
+  <section class="jobs entry__block" aria-label="What I did at {html.escape(e['name'], quote=True)}">
+    <h3 class="entry__label">What I did there</h3>
     {"".join(radios)}
     <div class="jobchips">{"".join(chipels)}</div>
     <div class="jobdetails">{"".join(details)}</div>
-  </div>
-  <div class="actions center" style="margin-top:clamp(26px,3.4vw,38px)">{go}</div>
-{brand_links(e["name"])}
+  </section>
+  <section class="entry__block" aria-label="Outcomes at {html.escape(e['name'], quote=True)}">
+    <h3 class="entry__label">What came of it</h3>
+    {highlights(e['out'])}
+  </section>
+  <div class="entry__foot">{go}{brand_links(e["name"])}</div>
   {brands}
 </article>""")
     p.append("</div></div></section>")
@@ -786,13 +976,13 @@ def build_work():
 def build_contact():
     p = [head("Contact — Karthikeya Gadadhasu",
               "Get in touch with Karthikeya Gadadhasu. Hyderabad, India. Open to full-time "
-              "work and consulting engagements.")]
+              "work and consulting engagements.", path="contact.html")]
     p.append(nav(current="contact.html"))
     p.append('<main id="main" class="contact-page">')
     p.append(f"""<section class="hero wrap center">
-  <h1 class="headline-xl">Need someone to hold the thing that has no owner?</h1>
-  <p class="intro dim measure" style="margin-top:20px">Open to full-time work, and to
-    consulting where strategy needs to become something that actually ships.</p>
+  <h1 class="headline-xl">Get in touch.</h1>
+  <p class="intro dim measure" style="margin-top:20px">Open to a full-time role, and to
+    consulting on product, growth or operations for a small business.</p>
   <div class="actions" style="margin-top:28px">
     <a class="btn" href="mailto:{MAIL}">Email me</a>
     <a class="link" href="{LINKEDIN}" rel="noopener">LinkedIn</a>
@@ -814,8 +1004,8 @@ def build_contact():
       <span class="link">Read the story</span></a>
     <a class="tile" href="work.html">
       <span class="tile__kicker">Work</span>
-      <h3>What I owned, and where</h3>
-      <p>Five programmes, and the disciplines I held on each one.</p>
+      <h3>What I did, and where</h3>
+      <p>Two companies, the client work that came through them, and my part in each.</p>
       <span class="link">See the work</span></a>
     <a class="tile" href="resume.html">
       <span class="tile__kicker">Résumé</span>
@@ -828,6 +1018,176 @@ def build_contact():
     p.append(footer())
     p.append(tail(current="contact.html"))
     return "\n".join(p)
+
+
+# ══════════════════════════ VERIFIED DATA ════════════════════════════
+# Pulled from the live ad accounts and the platform's own database.
+# Monthly figures: Meta Ads + Google Ads, July 2024 (first month) onward.
+# Totals quoted elsewhere come from the account-level query, so they differ
+# from the sum of these rounded months by a few rupees.
+SPEND_MONTHS = [
+ ("2024|7",227463,0),("2024|8",175996,0),("2024|9",233840,0),("2024|10",660499,46931),
+ ("2024|11",454703,84057),("2024|12",229711,65774),("2025|1",414425,113424),
+ ("2025|2",216220,97637),("2025|3",354431,43755),("2025|4",264385,68263),
+ ("2025|5",308353,78939),("2025|6",356478,69724),("2025|7",434659,79393),
+ ("2025|8",419387,16339),("2025|9",436964,72498),("2025|10",322517,111037),
+ ("2025|11",227651,23084),("2025|12",181979,68039),("2026|1",364857,98603),
+ ("2026|2",263080,75698),("2026|3",229419,41644),("2026|4",274980,34818),
+ ("2026|5",249285,28878),("2026|6",345947,64934),("2026|7",298266,88344),
+ ("2026|8",211627,93331),("2026|9",247741,98034),("2026|10",279775,159096),
+]
+
+# Live row counts, read from the platform database.
+PLATFORM = {"orders": 19405, "line_items": 27684, "customers": 32233,
+            "leads": 11913, "interactions": 44813, "products": 2348,
+            "people": 38, "tables": 251}
+
+MONTH_ABBR = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+              "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def _lakh(n):
+    return f"{n / 100000:.1f}"
+
+
+def spend_chart():
+    """Monthly media spend, stacked by channel.
+
+    Inline SVG, no script and no library. Each segment carries a <title> so
+    the browser shows its value on hover, and the full series is available as
+    a table underneath for screen readers and for anyone who wants the numbers.
+    Colours are validated for colour-vision deficiency in both appearances.
+    """
+    W, H = 780, 290
+    L, R, T, B = 50, 10, 24, 44          # plot margins
+    pw, ph = W - L - R, H - T - B
+    peak = max(m + g for _, m, g in SPEND_MONTHS)
+    top = 750000                          # ₹7.5L, a round ceiling above the peak
+    n = len(SPEND_MONTHS)
+    slot = pw / n
+    bw = slot * 0.64
+
+    def y(v):
+        return T + ph - (v / top) * ph
+
+    out = [f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" '
+           'aria-label="Monthly media spend from July 2024 to October 2026, '
+           'split between Meta Ads and Google Ads. Spend peaks at about seven '
+           'lakh rupees in October 2024 and then settles between two and four '
+           'and a half lakh a month." preserveAspectRatio="xMidYMid meet">']
+
+    # recessive gridlines + y scale, in rupee lakhs
+    for v in range(0, top + 1, 150000):
+        gy = round(y(v), 1)
+        out.append(f'<line class="chart__grid" x1="{L}" x2="{W - R}" y1="{gy}" y2="{gy}"/>')
+        out.append(f'<text class="chart__ytick" x="{L - 9}" y="{gy + 4}" '
+                   f'text-anchor="end">{"₹" + _lakh(v) + "L" if v else "0"}</text>')
+
+    # stacked bars: Meta on the baseline, Google above it, 2px gap between
+    for i, (ym, meta, goog) in enumerate(SPEND_MONTHS):
+        yr, mo = ym.split("|")
+        x = round(L + i * slot + (slot - bw) / 2, 1)
+        label = f"{MONTH_ABBR[int(mo)]} {yr} · Meta ₹{meta:,} · Google ₹{goog:,} · total ₹{meta + goog:,}"
+        mh = (meta / top) * ph
+        out.append(f'<g class="chart__bar"><title>{label}</title>')
+        out.append(f'<rect class="chart__seg chart__seg--meta" x="{x}" y="{round(y(meta), 1)}" '
+                   f'width="{bw:.1f}" height="{max(mh, 1):.1f}" rx="2"/>')
+        if goog:
+            gh = (goog / top) * ph
+            out.append(f'<rect class="chart__seg chart__seg--goog" x="{x}" '
+                       f'y="{round(y(meta + goog), 1):.1f}" width="{bw:.1f}" '
+                       f'height="{max(gh - 2, 1):.1f}" rx="2"/>')
+        out.append("</g>")
+
+    # year dividers and labels, instead of 28 crowded month ticks
+    for i, (ym, _, _) in enumerate(SPEND_MONTHS):
+        yr, mo = ym.split("|")
+        if mo == "1" or i == 0:
+            x = round(L + i * slot, 1)
+            if i:
+                out.append(f'<line class="chart__year" x1="{x}" x2="{x}" y1="{T}" y2="{T + ph}"/>')
+            out.append(f'<text class="chart__xtick" x="{x + 4}" y="{T + ph + 18}">{yr}</text>')
+    out.append(f'<text class="chart__xtick chart__xtick--end" x="{W - R}" y="{T + ph + 18}" '
+               'text-anchor="end">Oct 2026</text>')
+
+    # one direct label, on the peak only — never a number on every bar
+    pi = max(range(n), key=lambda i: SPEND_MONTHS[i][1] + SPEND_MONTHS[i][2])
+    px = L + pi * slot + slot / 2
+    out.append(f'<text class="chart__peak" x="{px + 6}" y="{round(y(peak) - 8, 1)}">'
+               f'₹{_lakh(peak)}L · Diwali</text>')
+    out.append("</svg>")
+
+    legend = ('<div class="chart__legend"><span class="chart__key chart__key--meta">Meta Ads</span>'
+              '<span class="chart__key chart__key--goog">Google Ads</span></div>')
+
+    rows = "".join(
+        f"<tr><th scope=\"row\">{MONTH_ABBR[int(ym.split('|')[1])]} {ym.split('|')[0]}</th>"
+        f"<td>₹{m:,}</td><td>₹{g:,}</td><td>₹{m + g:,}</td></tr>"
+        for ym, m, g in SPEND_MONTHS)
+    table = ('<details class="chart__data"><summary>See the monthly figures</summary>'
+             '<div class="chart__scroll"><table><caption>Media spend by month, '
+             'July 2024 to October 2026</caption><thead><tr><th scope="col">Month</th>'
+             '<th scope="col">Meta</th><th scope="col">Google</th>'
+             '<th scope="col">Total</th></tr></thead><tbody>' + rows
+             + "</tbody></table></div></details>")
+
+    return ('<figure class="chart-fig"><figcaption class="chart__title">'
+            'Media spend, month by month</figcaption>' + legend
+            + '<div class="chart__plot">' + "".join(out) + "</div>" + table + "</figure>")
+
+
+# The 23 modules, grouped onto the spine they serve. Counts are live rows.
+SPINE_MAP = [
+ ("Lead", "11,913 leads", ["Leads CRM", "Marketing"]),
+ ("Order", "19,405 orders", ["POS", "Delayed Reporting"]),
+ ("Production", "1,664 line events", ["Production", "Outsource Vendors", "Fabrics"]),
+ ("Catalogue", "2,348 products", ["Catalogue V2", "Design Catalogue", "Collections", "Inventory"]),
+ ("Customer", "32,233 records", ["Customers", "Franchises"]),
+ ("Fulfilment", "27,684 line items", ["Fulfillment", "Returns"]),
+]
+SPINE_UNDER = ["My Tasks", "Overview", "Masters", "GST",
+               "Finance", "Hiring", "Team Access", "AI Chats"]
+
+# The map and the module list describe the same platform. If someone edits one
+# and forgets the other, the build stops rather than publishing a contradiction.
+_mapped = [m for _, _, mods in SPINE_MAP for m in mods] + SPINE_UNDER
+assert sorted(_mapped) == sorted(MODULES_23), (
+    "system map and MODULES_23 disagree: "
+    f"{sorted(set(_mapped) ^ set(MODULES_23))}")
+
+
+def system_map():
+    """The platform as a map rather than a list: six stages of the spine,
+    the modules that serve each, and what each stage actually holds."""
+    stages = []
+    for i, (stage, count, mods) in enumerate(SPINE_MAP, 1):
+        chips = "".join(f"<li>{html.escape(m)}</li>" for m in mods)
+        stages.append(
+            f'<li class="smap__stage"><span class="smap__step" aria-hidden="true">{i:02d}</span>'
+            f'<h4>{html.escape(stage)}</h4><p class="smap__count">{html.escape(count)}</p>'
+            f'<ul class="smap__mods">{chips}</ul></li>')
+    under = "".join(f"<li>{html.escape(m)}</li>" for m in SPINE_UNDER)
+    return (
+        '<figure class="smap"><figcaption class="smap__title">'
+        'One continuous spine, and the 23 modules that serve it</figcaption>'
+        '<ol class="smap__row">' + "".join(stages) + "</ol>"
+        '<div class="smap__under"><p class="smap__under-label">Running underneath, '
+        'across every stage</p><ul class="smap__mods smap__mods--wide">' + under + "</ul></div>"
+        '<p class="smap__note">Live counts from the platform database, October 2026. '
+        '251 tables in all.</p></figure>')
+
+
+def verified_stats():
+    """The volumes, as tiles. No chart — these are magnitudes, not a series."""
+    tiles = [("₹1.05 Cr", "Media managed", "Meta and Google, July 2024 onward"),
+             ("203.8M", "Impressions", "2.23M clicks, ₹4.71 blended"),
+             ("19,405", "Orders", "27,684 line items through production"),
+             ("32,233", "Customer records", "11,913 leads, 44,813 logged interactions"),
+             ("251", "Database tables", "up from 89 in May 2026"),
+             ("38", "People in the system", "daily, across the floor and the office")]
+    return ('<div class="vstats">' + "".join(
+        f'<div class="vstat"><b>{html.escape(a)}</b><span>{html.escape(b)}</span>'
+        f'<small>{html.escape(c)}</small></div>' for a, b, c in tiles) + "</div>")
 
 
 # ═══════════════════════ CASE STUDIES ════════════════════════
@@ -850,39 +1210,38 @@ CASES = {
            "description. Whatever the agency needed to be able to do next was the thing I "
            "was doing that month."],
   owned=[("Business development",
-          "100+ pitches across D2C, healthcare, beauty, jewellery, events and retail — and I "
-          "carried the ones that converted through into delivery rather than handing them over."),
+          "100+ pitches across D2C, healthcare, beauty, jewellery, events and retail. When "
+          "one converted, I stayed on the account through delivery."),
          ("Account management",
           "Key account manager on the brands I brought in: scope, timelines, cross-team "
           "coordination and the client relationship."),
          ("Performance marketing",
-          "In the ad accounts running acquisition and lead generation, not briefing someone else to."),
+          "I ran the ad accounts myself: acquisition and lead generation."),
          ("Content and production",
-          "Strategy, shoots and the creative pipeline in the early days, before there was a "
-          "team to hand them to."),
+          "Content strategy and shoots in the early days, until there was a team to hand "
+          "them to."),
          ("Hiring",
-          "Grew the team from the founding stage to 25+, including the photographers, models "
-          "and freelancers around the core."),
+          "Helped with hiring as the team grew from the founders and me to 25+, including "
+          "photographers, models and freelancers."),
          ("Delivery systems",
-          "SOPs, tracking and client reporting, none of which existed before someone sat "
-          "down and built them.")],
+          "Wrote the SOPs, set up the tracking, and put the client reporting in place.")],
   showsystem=False,
   call=[("Situation", "Real demand and no delivery layer. Everything that worked, worked "
          "because a specific person remembered to do it."),
         ("Options", "Keep selling and hire ahead of the mess, or slow the intake down and "
-         "build the systems first."),
-        ("The call", "Both, in the same quarter. Sell, then write the SOP for whatever was "
+         "build the process first."),
+        ("What we did", "Both, in the same quarter. Sell, then write the SOP for whatever was "
          "just sold, so the second time it ran without me."),
-        ("Why it held", "Business development and delivery were never separate departments. "
-         "The person making the promise was the person who'd have to keep it.")],
-  pull="Business development was never a separate department.",
+        ("Why it held", "The person who made the promise was the person who had to keep it, "
+         "so the SOPs got written instead of put off.")],
+  pull=None,
   extra=("How it grew", "Three phases, each one forced by the last.",
          [("Do everything", "Content, shoots, ad accounts, decks and delivery, because there "
            "was nobody else to do them."),
           ("Write it down", "SOPs, tracking and client reporting, so the work stopped "
            "depending on who happened to remember it."),
-          ("Hand it over", "Hiring against the systems rather than against the backlog, up "
-           "to 25+ people including freelancers.")]),
+          ("Hand it over", "Hiring for the work we had written down, up to 25+ people "
+           "including freelancers.")]),
   out=[("25+", "People, from the founding stage"), ("20+", "Brands managed"),
        ("100+", "Pitches made"), ("₹10L+", "Monthly recurring revenue")],
   nxt=("hilo-design.html", "Hilo Design — the operating system, and the growth on top of it")),
@@ -890,13 +1249,14 @@ CASES = {
 "hilo-design": dict(
   title="Hilo Design — case study",
   desc="Product, platform, performance and growth for a premium make-to-order menswear brand: "
-       "23 modules shipped, ₹97L+ of media managed and roughly ₹7 Cr of revenue across two years.",
+       "a 23-module platform carrying 19,405 orders, and ₹1.05 Cr of media over two years.",
   name="Hilo Design",
   kicker="Premium menswear, made to order",
-  lede="A premium menswear brand that makes everything to order, which means production is "
-       "the whole business. I arrived as the product intern who mapped it and ended up owning "
-       "the system, the ad account and the sale calendar.",
-  meta=[("Role", "Product and growth, via Oramas"), ("Timeline", "July 2024 — Present"),
+  lede="A premium menswear brand that makes everything to order, so production is the whole "
+       "business. I joined as a product intern and mapped how it ran. Two years on, I write "
+       "the PRDs for the platform it works in, and I run the storefront, the ad account and "
+       "the sale calendar.",
+  meta=[("Role", "Product intern, then product and growth"), ("Timeline", "July 2024 — Present"),
         ("Surface", "Product, platform, e-commerce, performance, campaigns, hiring"),
         ("Live", '<a href="https://hilodesign.co" rel="noopener">hilodesign.co</a>')],
   context=["I joined in July 2024, straight out of college, as a product intern. Hilo Design "
@@ -907,8 +1267,12 @@ CASES = {
            "you find out how much of a company is held together by one person's recall."],
   owned=[("The internal platform",
           "23 modules across lead, order, production, catalogue, customer and fulfilment "
-          "management, plus the company's own task, SOP and approvals layer. I wrote the PRDs "
-          "and sat between the founder, the designer, the developer and the floor."),
+          "management, plus the company's own task, SOP and approvals layer. It is the system "
+          "the business runs on today: 38 people work in it, and it carries 19,405 orders, "
+          "32,233 customer records and 11,913 leads. I wrote the PRDs and sat between the "
+          "founder, the designer, the developer and the floor. The design was the designer's "
+          "and the build was the developer's; my job was to make sure what got built was what "
+          "the floor needed."),
          ("Adoption",
           "The hardest part by a distance. Most of the people who had to use it had never "
           "worked inside software, so every screen was built for someone with no software "
@@ -916,37 +1280,40 @@ CASES = {
          ("An internal CRM",
           "So lead and customer data stopped living in spreadsheets and in people's heads."),
          ("The storefront",
-          "Shopify, end to end — conversion, content, design and development. Rebuilt more "
-          "than ten times across two years as the brand's positioning moved."),
+          "The Shopify storefront, end to end: content, conversion, design and development. "
+          "Rebuilt more than ten times in two years as the brand's positioning moved."),
          ("Performance marketing",
-          "₹97L+ of media managed, in the account rather than over it, working daily with the "
-          "tele-calling and stylist teams on appointment bookings and lead quality."),
+          "₹1.05 crore of media over two years, ₹86.8L on Meta and ₹18.2L on Google, run by "
+          "me in the account. 203.8M impressions, 2.23M clicks, ₹4.71 a click blended. Most "
+          "of the daily work is with the tele-calling and stylist teams on appointment "
+          "bookings and lead quality."),
          ("The sale calendar",
-          "Six campaigns a year, twelve to thirteen so far. For Wedding Mela we put five "
-          "grooms on the street in full kit and let the city film them — 10M+ organic views "
-          "for the cost of the clothes. Then the Summer Sale, Fit Check Bro for Rakhi, "
-          "Diwali and Dasara."),
+          "Six campaigns a year, twelve or thirteen so far: Wedding Mela, the Summer Sale, "
+          "Fit Check Bro for Rakhi, Dasara and Diwali. For Wedding Mela we put five grooms "
+          "on the street in full kit and let people film them; the clips got 10M+ organic "
+          "views."),
          ("Hiring the tele-calling team",
-          "Interviewed 100+ people, hired three to four, and built the quality process they "
-          "worked to."),
-         ("Creative direction",
-          "Three catalogue photoshoots with large production houses."),
+          "Interviewed 100+ people to hire three or four tele-callers, then wrote the "
+          "lead-quality process they work to."),
+         ("Catalogue shoots",
+          "Coordinated three catalogue photoshoots with production houses."),
          ("What's next",
-          "An AI stylist app that reads measurements and body type to recommend product — "
-          "product and design mine, development with a partner agency, launching shortly — "
-          "and an unlimited-catalogue system for generating and testing ranges in public.")],
+          "An AI stylist app that recommends by measurement and body type. I'm doing the "
+          "product and design; a partner agency is building it. Alongside it, an "
+          "unlimited-catalogue system for testing new ranges in public. Both in development.")],
   showsystem=True,
   call=[("Situation", "Orders were re-entered at three points, status lived in people's "
          "heads, and the staff who would have to adopt any system had never worked inside "
          "software."),
         ("Options", "Buy an off-the-shelf ERP and fight the adoption battle, or design a "
          "lighter system shaped around how the floor already worked."),
-        ("The call", "Build the spine ourselves, design every screen for someone with no "
-         "software background, then roll it out in person until it became the default."),
+        ("What we did", "Built the spine ourselves and designed every screen for someone "
+         "with no software background. Then I rolled it out in person until it became the "
+         "default."),
         ("Why it held", "It removed a step instead of adding one. Adoption came from the "
          "system being faster than the workaround it replaced, not from anyone being told "
          "to use it.")],
-  pull="A system nobody opens is a system that doesn't exist.",
+  pull=None,
   extra=("Performance marketing, three attempts",
          "The channel didn't work until the third structure. Each failure said what to try next.",
          [("Sell from the ad", "Ran straight for sales. Premium make-to-order has too long a "
@@ -954,10 +1321,11 @@ CASES = {
           ("Collect leads", "Moved to lead generation. Volume arrived and quality didn't, "
            "until the tele-calling team and the quality process existed to work it."),
           ("Forms, on our own ground", "Website forms tied to the stylist and appointment "
-           "flow, so the ad bought an appointment rather than a click.")]),
-  out=[("23", "Modules shipped"), ("₹97L+", "Media managed"),
-       ("~₹7 Cr", "Revenue across two years"), ("12–13", "Sale campaigns run"),
-       ("10M+", "Organic views, Wedding Mela"), ("100+", "Interviewed to hire the tele team")],
+           "flow, so an ad buys an appointment. It is also why most revenue closes offline: "
+           "the website books the visit, the store makes the sale.")]),
+  out=[("23", "Modules, PRDs by me"), ("₹1.05 Cr", "Media run"),
+       ("~₹7 Cr", "Brand revenue, two years"), ("19,405", "Orders on the platform"),
+       ("10M+", "Organic views, Wedding Mela"), ("32,233", "Customer records")],
   nxt=("smile-guard.html", "Smile Guard — an AI dental platform, in three seats")),
 
 "smile-guard": dict(
@@ -975,9 +1343,8 @@ CASES = {
            "connects you to a doctor who can act on it, on a subscription. That sits between "
            "consumer health and clinical software, and has to convince two audiences with "
            "different incentives — patients who want reassurance, doctors who want workflow.",
-           "The founding team had the clinical thinking. What they needed was someone to hold "
-           "the product and commercial structure steady while they built, and to run the "
-           "marketing that would meet it."],
+           "The founders had the clinical thinking. I came in through Oramas to help with the "
+           "product structure, the pricing and the marketing, for five months."],
   owned=[("Product, across three surfaces",
           "The consumer mobile app, the user panel and the admin panel — requirements, flows, "
           "and the order they would be built in."),
@@ -985,27 +1352,26 @@ CASES = {
           "Worked the concept through with the founders and the design team, and stayed with "
           "it into development."),
          ("Positioning",
-          "Reframed what the product is for and which audience it leads with, so the story "
-          "stopped competing with itself."),
+          "Worked with the founders on what the product is for and which audience it speaks "
+          "to first."),
          ("Subscription and pricing",
-          "Repackaged the plan around how the platform actually gets used rather than how it "
-          "was first imagined."),
+          "Reworked the subscription plan around how the platform actually gets used."),
          ("The patient journey",
           "Mapped end to end, from the AI oral scan through to the handoff to a doctor."),
          ("Marketing",
-          "Content production through Oramas, plus performance marketing: several strategies "
-          "tested against real numbers rather than one plan defended.")],
+          "Content production through Oramas, and performance marketing where we tested a "
+          "few approaches against real numbers.")],
   showsystem=False,
   call=[("Situation", "Three surfaces, one small team, and pressure to show progress on all "
          "three fronts at once."),
         ("Options", "Build thin versions of all three in parallel to keep every stakeholder "
          "visible, or sequence them and accept that two audiences wait."),
-        ("The call", "Sequence against the patient journey. Consumer first, because the scan "
-         "creates the relationship and the data the other two need; doctor second, where the "
-         "clinical value lands; admin last, to scale what's proven."),
-        ("Why it held", "The order was argued from the patient's path rather than the org "
-         "chart, so nobody could read it as their team being deprioritised.")],
-  pull="Three seats on one patient journey, not three parallel roadmaps.",
+        ("What I argued for", "Sequence against the patient journey. Consumer first, because "
+         "the scan creates the relationship and the data the other two need; doctor second, "
+         "where the clinical value lands; admin last, to scale what's proven."),
+        ("Why it held", "Because the order followed the patient's path, nobody read it as "
+         "their team being deprioritised.")],
+  pull=None,
   extra=("The sequence",
          "Consumer, doctor and admin aren't three roadmaps. They're one patient journey seen "
          "from three seats.",
@@ -1014,14 +1380,14 @@ CASES = {
           ("Doctor", "Only worth building once patients are arriving. Where clinical value "
            "and retention are created."),
           ("Admin", "The control layer. Scales what the first two prove.")]),
-  out=[("3", "Surfaces scoped and sequenced"), ("1", "Pricing model rebuilt"),
+  out=[("3", "Surfaces scoped and sequenced"), ("1", "Pricing model reworked"),
        ("E2E", "Patient journey mapped, scan to doctor")],
   nxt=("nilah-collective.html", "Nilah Collective — ₹3L of spend into ₹1 Cr+ of B2B gifting")),
 
 "nilah-collective": dict(
   title="Nilah Collective — case study",
   desc="Storefront, growth strategy and performance marketing for a custom business-to-business "
-       "gifting brand: ₹3L of ad spend into ₹1 Cr+ of revenue.",
+       "gifting brand: ₹3L of ad spend, and ₹1 Cr+ of bulk orders from the enquiries it brought.",
   name="Nilah Collective",
   kicker="Custom gifting, business to business",
   lede="A gifting brand that sells like direct-to-consumer and earns like business-to-business. "
@@ -1038,30 +1404,32 @@ CASES = {
           "Built the Shopify site end to end — structure, content and the path from first "
           "enquiry through to a brief someone can quote against."),
          ("Growth strategy",
-          "Where the brand should compete, what it should be known for, and which levers "
-          "deserved budget first. Developed start to finish."),
+          "Where the brand should compete, what it should be known for, and which levers to "
+          "put budget behind first. Worked out with the founder."),
          ("Performance marketing",
-          "In the account, targeting the corporate buyer rather than the gift-shopper, "
-          "against a deliberately small budget.")],
+          "In the account, targeting the corporate buyer rather than the gift-shopper, on a "
+          "deliberately small budget.")],
   showsystem=False,
   call=[("Situation", "A small budget, and a product whose real customer places one order "
          "worth a hundred retail ones."),
         ("Options", "Run consumer gifting campaigns and take the volume that comes, or spend "
-         "narrowly against the corporate buyer and accept far fewer conversions."),
-        ("The call", "Optimise for the enquiry, not the sale. Fewer and more expensive leads, "
-         "qualified on the brief rather than on the click."),
-        ("Why it held", "At a ₹3L budget there was no room to buy reach. The only way the "
-         "arithmetic worked was if a single converted enquiry paid for the whole quarter.")],
-  pull="A cheap conversion that finds the wrong buyer is just an efficient way to spend the budget.",
+         "narrowly on the corporate buyer and accept far fewer conversions."),
+        ("What I argued for", "Optimise for the enquiry, not the sale. Fewer and more "
+         "expensive leads, qualified on the brief."),
+        ("Why it held", "At a ₹3L budget there was no room to buy reach. The arithmetic only "
+         "worked if a single converted enquiry paid for the whole quarter, and the first few "
+         "did.")],
+  pull=None,
   extra=None,
-  out=[("₹3L", "Ad budget"), ("₹1 Cr+", "Revenue generated"),
+  out=[("₹3L", "Ad budget"), ("₹1 Cr+", "In orders that followed"),
        ("B2B", "Where the volume actually sat")],
   nxt=("oramas.html", "Oramas — first employee to a 25+ person team")),
 }
 
 
 def build_case(slug, c):
-    p = [head(c["title"] + " — Karthikeya Gadadhasu", c["desc"], depth=1)]
+    p = [head(c["title"] + " — Karthikeya Gadadhasu", c["desc"], depth=1,
+              path=f"work/{slug}.html")]
     p.append(nav(depth=1, current="work.html"))
     p.append('<main id="main" class="case-page">')
 
@@ -1101,7 +1469,7 @@ def build_case(slug, c):
              "</div></section>")
 
     p.append('<section class="section section--alt"><div class="wrap">'
-             '<h2 class="headline-sm">What I owned</h2>'
+             '<h2 class="headline-sm">What I did</h2>'
              f'<div style="margin-top:clamp(24px,3vw,34px)">{plain_list(c["owned"])}</div>'
              "</div></section>")
 
@@ -1111,17 +1479,31 @@ def build_case(slug, c):
   <p class="body-lg dim measure-lg" style="margin-top:18px">The business ran on messages, paper
     and memory. The same order was re-entered at three different points.</p>
   <div style="margin-top:clamp(28px,3.6vw,40px)">{shot(depth=1)}</div>
-  <div style="margin-top:clamp(30px,4vw,44px)">{modules(MODULES_23)}</div>
-  <div style="margin-top:clamp(34px,4.5vw,52px)">
-    <h3 class="title">Lead to fulfilment, one continuous spine</h3>
-    <div style="margin-top:20px">{steps(SPINE)}</div>
-  </div>
+  <div style="margin-top:clamp(34px,4.5vw,52px)">{system_map()}</div>
 </div></section>""")
+        p.append('<section class="section section--alt"><div class="wrap">'
+                 '<h2 class="headline-sm">What it holds</h2>'
+                 '<p class="body-lg dim measure-lg" style="margin-top:18px">Everything below '
+                 'is read from the live systems: the platform database and the ad accounts. '
+                 'These are the brand\'s numbers; my part in them is described above.</p>'
+                 '<div style="margin-top:clamp(30px,4vw,44px)">' + verified_stats()
+                 + "</div></div></section>")
+        p.append('<section class="section"><div class="wrap">'
+                 '<h2 class="headline-sm">The ad account, month by month</h2>'
+                 '<p class="body-lg dim measure-lg" style="margin-top:18px">The first Diwali ran '
+                 'hottest — ₹7.1L in October 2024, the biggest month the account has had, and the '
+                 'month Google joined as a second line. After that it settled into a rhythm '
+                 'between ₹2.5L and ₹5.4L, heavier around the sale calendar and quieter in '
+                 'between.</p>'
+                 '<div style="margin-top:clamp(30px,4vw,44px)">' + spend_chart()
+                 + "</div></div></section>")
 
+    pull = (f'<p class="pull" style="margin-top:clamp(40px,5vw,60px)">{html.escape(c["pull"])}</p>'
+            if c.get("pull") else "")
     p.append('<section class="section section--alt"><div class="wrap">'
-             '<h2 class="headline-sm">The call I made</h2>'
+             '<h2 class="headline-sm">The decision, and my part in it</h2>'
              f'<div style="margin-top:clamp(24px,3vw,34px)">{plain_list(c["call"])}</div>'
-             f'<p class="pull" style="margin-top:clamp(40px,5vw,60px)">{html.escape(c["pull"])}</p>'
+             + pull +
              "</div></section>")
 
     if c["extra"]:
@@ -1147,7 +1529,7 @@ def build_case(slug, c):
 def build_resume():
     p = [head("Résumé — Karthikeya Gadadhasu",
               "Résumé of Karthikeya Gadadhasu. Product, growth, systems and operations. "
-              "Hyderabad, India.")]
+              "Hyderabad, India.", path="resume.html")]
     p.append(nav(current=None, resume_label="Save as PDF", resume_print=True))
     p.append('<main id="main" class="resume-page"><div class="section wrap"><div class="cv">')
     p.append(f"""<header style="padding-bottom:clamp(26px,3.4vw,38px)">
@@ -1162,12 +1544,11 @@ def build_resume():
 </header>""")
 
     p.append("""<section><h2>Profile</h2>
-<p class="body dim">Two years building product and growth from the founding stage. Joined Hilo
-Design as a product intern in July 2024 and specified and shipped the 23-module platform the
-brand now runs on; became the first employee of Oramas three months later and helped grow it to
-a 25+ person team at ₹10L+ monthly recurring revenue. Hands-on across product, internal
-platforms, e-commerce, performance marketing, business development, hiring and operations, over
-20+ client brands in fashion, D2C, healthcare, beauty and retail.</p></section>""")
+<p class="body dim">Two years in product, growth and operations, starting as an intern. At Hilo
+Design I wrote the PRDs for the 23-module platform the brand now runs on, and I run its
+storefront and ad account. At Oramas, the agency one of Hilo's founders started three months
+after I joined, I was the first employee and worked on pitching, the delivery process and
+hiring as it grew to 25+ people and 20+ client brands.</p></section>""")
 
     p.append('<section><h2>Core competencies</h2><div class="skills">' + "".join(
         f"<div><h3>{html.escape(k)}</h3><p>{html.escape(v)}</p></div>" for k, v in SKILLS)
@@ -1177,51 +1558,48 @@ platforms, e-commerce, performance marketing, business development, hiring and o
 <div class="era">
   <div class="era__when">2024 — Present</div>
   <div>
-    <h3>Business development, product and operations</h3>
+    <h3>First employee: business development, delivery and operations</h3>
     <p class="era__org">Oramas — content, performance and tech agency, Hyderabad</p>
     <ul>
-      <li>Joined as the first employee and played a central role in building and scaling the company, growing the team from founding stage to 25+ including photographers, models and freelancers.</li>
+      <li>Joined as the first employee. The team grew from the founders and me to 25+ people including photographers, models and freelancers; I helped with the hiring.</li>
       <li>Worked directly with the founders across business development, marketing, product, technology and day-to-day operations.</li>
-      <li>Made 100+ pitches during the early-stage push and went on to manage 20+ client accounts across fashion, D2C, healthcare, beauty, jewellery, events and retail.</li>
-      <li>Acted as key account and project manager on each brand: scope, timelines, cross-team coordination and the client relationship.</li>
-      <li>Ran performance marketing in the ad accounts directly, alongside content strategy and production in the early days.</li>
-      <li>Helped scale the business to ₹10L+ monthly recurring revenue, and built the SOPs, tracking and client-reporting infrastructure from scratch.</li>
+      <li>Made 100+ pitches in the first year, across fashion, D2C, healthcare, beauty, jewellery, events and retail. The agency's client list grew to 20+ brands.</li>
+      <li>Key account and project manager on the brands I brought in: scope, timelines, cross-team coordination and the client relationship.</li>
+      <li>Ran performance marketing in the ad accounts myself, and content strategy and production in the early days.</li>
+      <li>Wrote the SOPs, tracking and client reporting the team works to. The agency reached ₹10L+ in monthly recurring revenue.</li>
     </ul>
   </div>
 </div>
 <div class="era">
   <div class="era__when">July 2024 — Present</div>
   <div>
-    <h3>Product manager</h3>
+    <h3>Product intern, then product and growth</h3>
     <p class="era__org">Hilo Design — premium make-to-order menswear, Hyderabad</p>
     <ul>
-      <li>Joined as a product intern straight out of college; first three months spent building order management and fulfilment for a business running on WhatsApp, paper and memory.</li>
-      <li>Scoped, specified and shipped a 23-module internal platform spanning lead, order, production, catalogue, customer and fulfilment management, plus task, SOP and approvals.</li>
-      <li>Wrote the PRDs and coordinated between the founder, designer, developer and shop floor; drove in-person rollout to staff with no prior software experience.</li>
-      <li>Built an internal CRM so lead and customer data stopped living in spreadsheets.</li>
+      <li>Joined as a product intern straight out of college; the first three months were order management and fulfilment for a business running on WhatsApp, paper and memory.</li>
+      <li>Wrote the requirements for a 23-module internal platform spanning lead, order, production, catalogue, customer and fulfilment management, plus tasks, SOPs and approvals. It is now the brand's live operating system, used daily by 38 people and carrying 19,405 orders, 32,233 customer records and 11,913 leads.</li>
+      <li>Coordinated between the founder, the designer, the developer and the shop floor, and rolled the platform out in person to staff with no prior software experience.</li>
+      <li>Set up an internal CRM so lead and customer data stopped living in spreadsheets.</li>
+      <li>Run the Shopify storefront: content, conversion, design and development. Rebuilt more than ten times in two years as the positioning moved.</li>
+      <li>Run the ad account: ₹1.05 crore of media across Meta and Google over two years, 203.8M impressions and 2.23M clicks. The brand did roughly ₹7 Cr of revenue over those two financial years (about ₹3 Cr in FY2024 and ₹4 Cr in FY2025), most of it closing in store through stylists.</li>
+      <li>Plan and run six sale campaigns a year, twelve or thirteen so far: Wedding Mela, the Summer Sale, Fit Check Bro for Rakhi, Dasara and Diwali. For Wedding Mela we put five grooms on the street in full kit; the clips got 10M+ organic views.</li>
+      <li>Interviewed 100+ candidates to hire the tele-calling team, and wrote the lead-quality process they work to.</li>
+      <li>Coordinated three catalogue photoshoots with production houses.</li>
+      <li>Currently doing product and design for an AI stylist app that recommends by measurement and body type, built by a partner agency, and for an unlimited-catalogue system. Both in development.</li>
     </ul>
   </div>
 </div></section>""")
 
     clients = [
-      ("Hilo Design — premium menswear, made to order", "July 2024 — Present",
-       ["Scoped and shipped the brand's internal operating platform: 23 modules across the full lead-to-fulfilment spine.",
-        "Owned the Shopify storefront end to end — conversion, content, design and development — rebuilt more than ten times across two years.",
-        "Managed ₹97L+ of media; contributed to roughly ₹7 Cr of revenue across two financial years (~₹3 Cr FY2024, ~₹4 Cr FY2025).",
-        "Planned and ran six sale campaigns a year, twelve to thirteen to date, including Wedding Mela, the Summer Sale, Fit Check Bro for Rakhi, Diwali and Dasara.",
-        "Wedding Mela put five grooms on the street in full kit and generated 10M+ organic views.",
-        "Interviewed 100+ candidates to hire and train the tele-calling team, and built the lead-quality process they worked to.",
-        "Led 3 catalogue photoshoots with large production houses.",
-        "Owns product and design for an AI stylist app recommending by measurement and body type, and an unlimited-catalogue system, both in development."]),
       ("Smile Guard — AI dental platform", "Nov 2025 — Mar 2026",
        ["Product management across three surfaces — consumer mobile app, user panel and admin panel — including requirements, flows and build order.",
-        "Redefined platform positioning and rebuilt the subscription and pricing model.",
+        "Worked with the founders on positioning, and reworked the subscription and pricing model.",
         "Mapped the patient journey end to end, from AI oral scan through to doctor handoff.",
         "Ran content production and performance marketing for the brand through Oramas."]),
       ("Nilah Collective — custom business-to-business gifting", "2024 — 2025",
-       ["Built the Shopify storefront end to end and developed the growth strategy from scratch.",
-        "Ran performance marketing targeting corporate buyers rather than retail gift-shoppers.",
-        "Generated ₹1 Cr+ in revenue from roughly ₹3L of ad budget, driven by B2B and bulk orders."]),
+       ["Built the Shopify storefront, and worked out the growth strategy with the founder.",
+        "Ran performance marketing aimed at corporate buyers rather than retail gift-shoppers.",
+        "Ran ads on roughly ₹3L of budget; the enquiries they brought led to ₹1 Cr+ in bulk orders."]),
     ]
     p.append('<section><h2>Selected client work, via Oramas</h2>')
     for n, w, bul in clients:
@@ -1234,12 +1612,12 @@ platforms, e-commerce, performance marketing, business development, hiring and o
   <p class="body-sm dim">{html.escape(", ".join(BRANDS))}.</p></div></div></section>""")
 
     p.append("""<section><h2>Key achievements</h2><ul class="bullets">
-<li>Specified and shipped a 23-module internal platform that a premium make-to-order menswear brand now runs on.</li>
-<li>Helped scale Oramas from its first employee to a 25+ member team generating ₹10L+ MRR.</li>
-<li>Managed ₹97L+ of media and contributed to roughly ₹7 Cr of Hilo Design revenue across FY2024–FY2025.</li>
-<li>Generated ₹1 Cr+ of B2B revenue for Nilah Collective from roughly ₹3L of ad budget.</li>
-<li>Ran a campaign that generated 10M+ organic views by putting five grooms on the street.</li>
-<li>Founded and led the Entrepreneurship Cell at college; won Best Entrepreneurship Idea, 2024.</li>
+<li>Wrote the requirements for the 23-module platform a make-to-order menswear brand runs on. It is live, used daily by 38 people, and carries 19,405 orders.</li>
+<li>First employee at Oramas, which grew to a 25+ person team at ₹10L+ monthly recurring revenue in two years.</li>
+<li>Ran ₹1.05 crore of media across Meta and Google for Hilo Design over two years.</li>
+<li>₹3L of ads for Nilah Collective brought in enquiries that closed ₹1 Cr+ of bulk orders.</li>
+<li>Part of the team behind Wedding Mela, which put five grooms on the street and got 10M+ organic views.</li>
+<li>Started the Entrepreneurship Cell at college and served as Vice President; Best Entrepreneurship Idea, 2024.</li>
 </ul></section>""")
 
     p.append("""<section><h2>Education</h2>
@@ -1261,6 +1639,65 @@ Google Ads Manager, Figma.</p></section>""")
     return "\n".join(p)
 
 
+# ═══════════════════════ side files ══════════════════════════
+def webmanifest():
+    return json.dumps({
+        "name": "Karthikeya Gadadhasu", "short_name": "Karthikeya",
+        "start_url": "/", "display": "standalone",
+        "background_color": "#F5F3EE", "theme_color": "#F5F3EE",
+        "icons": [{"src": "/assets/img/apple-touch-icon.png",
+                   "sizes": "180x180", "type": "image/png"}],
+    }, indent=2)
+
+
+def robots_txt():
+    lines = ["User-agent: *", "Allow: /"]
+    if SITE:
+        lines += ["", f"Sitemap: {SITE}/sitemap.xml"]
+    return "\n".join(lines) + "\n"
+
+
+def sitemap_xml():
+    if not SITE:
+        return None          # relative sitemaps are meaningless to a crawler
+    urls = "".join(
+        f"<url><loc>{SITE}/{'' if p == 'index.html' else p}</loc>"
+        f"<priority>{'1.0' if p == 'index.html' else '0.7'}</priority></url>"
+        for p in PAGES)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            + urls + "</urlset>\n")
+
+
+def build_404():
+    p = [head("Page not found — Karthikeya Gadadhasu",
+              "That page doesn't exist. Head back to the story, the work or the résumé.",
+              path="404.html")]
+    p.append(nav(current=None))
+    p.append("""<main id="main"><section class="hero wrap center">
+  <p class="eyebrow">404</p>
+  <h1 class="headline-xl">That page doesn’t exist.</h1>
+  <p class="intro dim measure" style="margin-top:20px">The link may be old, or mistyped.
+    Everything on the site is one of these four.</p>
+  <div class="actions" style="margin-top:28px">
+    <a class="btn" href="index.html">Back to the story</a>
+    <a class="link" href="work.html">See the work</a>
+  </div>
+</section></main>""")
+    p.append(footer())
+    p.append(tail(current=None))
+    return "\n".join(p)
+
+
+def side_files():
+    """Non-page files the published site needs. {relative path: text}."""
+    files = {"site.webmanifest": webmanifest(), "robots.txt": robots_txt()}
+    sm = sitemap_xml()
+    if sm:
+        files["sitemap.xml"] = sm
+    return files
+
+
 # ═══════════════════════════ WRITE ═══════════════════════════
 def main():
     (OUT / "work").mkdir(exist_ok=True)
@@ -1276,10 +1713,16 @@ def main():
     put(OUT / "resume.html", build_resume())
     for slug, c in CASES.items():
         put(OUT / "work" / f"{slug}.html", build_case(slug, c))
+    put(OUT / "404.html", build_404())
+    for name, text in side_files().items():
+        put(OUT / name, text)
 
     for name, size in written:
         print(f"  {name:34} {size / 1024:6.1f} KB")
-    print(f"\n{len(written)} pages built")
+    print(f"\n{len(written)} files built")
+    if not SITE:
+        print("\n  ⚠  SITE is empty in build.py — link previews, canonical URLs and the\n"
+              "     sitemap stay off until you set it to the live domain.")
 
 
 if __name__ == "__main__":

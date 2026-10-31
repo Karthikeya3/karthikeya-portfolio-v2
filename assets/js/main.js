@@ -11,12 +11,48 @@
      4. Keep the selected job chip on screen
      5. Reveal the journey and show its scroll progress
      6. Explore the brands and open individual Work-page links
+     7. Count the role ring's headline figure up when the ball lands
    ══════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
 
   var root = document.documentElement;
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Motion never hides content before JavaScript, blocks scrolling or
+     changes reading order. Replaying a panel cancels its previous entrance. */
+  var motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+  var arrive = function (element, delay, distance, duration, dx) {
+    if (reduce || !element || !element.animate) return;
+    element.getAnimations().forEach(function (animation) { animation.cancel(); });
+    var from = "translate(" + (dx || 0) + "px," + (distance || 28) + "px) scale(.99)";
+    element.animate([
+      { opacity: 0, transform: from },
+      { opacity: 1, transform: "translate(0,0) scale(1)" }
+    ], { duration: duration || 560, delay: delay || 0,
+      easing: getComputedStyle(root).getPropertyValue("--motion-enter").trim() || "cubic-bezier(.2,.82,.2,1)",
+      fill: "backwards" });
+  };
+  motionPreference.addEventListener("change", function (event) {
+    reduce = event.matches;
+    if (reduce) document.getAnimations().forEach(function (animation) { animation.finish(); });
+  });
+
+  if (!reduce && "IntersectionObserver" in window) {
+    var entranceObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        arrive(entry.target, 0, 32);
+        entranceObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+    document.querySelectorAll(".section-top, .agency-intro, .agency-closing, .case-cover, .role-case").forEach(function (element) {
+      entranceObserver.observe(element);
+    });
+    document.querySelectorAll(".hero .headline-xl, .hero .intro, .hero .portrait-frame, .work-view-switch").forEach(function (element, index) {
+      arrive(element, index * 90, 24);
+    });
+  }
 
   /* ── 1. Appearance ──────────────────────────────────────────
      Applied before paint by an inline script in <head>; this only
@@ -133,6 +169,12 @@
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
           entry.target.classList.add("is-seen");
+          /* On the zig-zag layout each step arrives from the side it sits on,
+             so the eye travels along the snake instead of straight down. */
+          var wide = matchMedia("(min-width: 900px)").matches;
+          var dx = wide ? (entry.target.dataset.side === "left" ? -34 : 34) : 0;
+          arrive(entry.target.querySelector(".journey-date"), 0, 14, 520, dx * 0.5);
+          arrive(entry.target.querySelector(".journey-body"), 90, 22, 640, dx);
           observer.unobserve(entry.target);
         });
       }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
@@ -180,6 +222,7 @@
     var select = function (button) {
       var selected = getPanel(button);
       if (!selected) return;
+      var changed = !selected.classList.contains("is-active");
       if (explorer.classList.contains("contribution-explorer")) selected.parentElement.scrollTop = 0;
       buttons.forEach(function (item) {
         var active = item === button;
@@ -191,6 +234,12 @@
         panel.hidden = !active;
         panel.classList.toggle("is-active", active);
       });
+      if (changed && selected.getClientRects().length) {
+        arrive(selected, 0, 16, 460);
+        selected.querySelectorAll(".agency-nodes li").forEach(function (node, index) {
+          arrive(node, 90 + index * 105, 14, 420);
+        });
+      }
     };
     var first = buttons.filter(function (button) {
       return button.getAttribute("aria-pressed") === "true" && getPanel(button);
@@ -219,7 +268,9 @@
       button.setAttribute("aria-pressed", String(button.getAttribute("data-work-mode") === mode));
     });
     workViews.forEach(function (view) {
+      var wasHidden = view.hidden;
       view.hidden = view.getAttribute("data-work-view") !== mode;
+      if (wasHidden && !view.hidden) arrive(view, 0, 16, 460);
     });
     if (mode === "company" && typeof sync === "function") requestAnimationFrame(sync);
   };
@@ -300,4 +351,38 @@
   };
   addEventListener("hashchange", openBrandHash);
   openBrandHash();
+
+  /* ── 7. The role ring's counter ─────────────────────────────
+     The ring is CSS: each role's block under it runs a `ring-proof`
+     animation that starts the moment the ball lands on that role, every
+     cycle. We listen for that start and count the headline figure up from
+     zero over the same beat, keeping its currency sign, decimals and
+     suffix ("₹1.05 Cr", "10M+"). Without JavaScript, or with reduced
+     motion, the final figure is simply shown. */
+  Array.prototype.forEach.call(document.querySelectorAll(".ring__proof > li"), function (item) {
+    var figure = item.querySelector(".ring__value b");
+    if (!figure || reduce) return;
+    var final = figure.textContent;
+    var parts = final.match(/^([^\d]*)(\d+(?:\.\d+)?)(.*)$/);
+    if (!parts) return;
+    var prefix = parts[1], target = parseFloat(parts[2]), suffix = parts[3];
+    var decimals = (parts[2].split(".")[1] || "").length;
+    var frame = 0;
+    var count = function () {
+      cancelAnimationFrame(frame);
+      var started = performance.now(), duration = 1100;
+      var step = function (now) {
+        var t = Math.min(1, (now - started) / duration);
+        var eased = 1 - Math.pow(1 - t, 3);
+        figure.textContent = t < 1 ? prefix + (target * eased).toFixed(decimals) + suffix : final;
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    };
+    var onBeat = function (event) {
+      if (event.target === item && event.animationName === "ring-proof") count();
+    };
+    item.addEventListener("animationstart", onBeat);
+    item.addEventListener("animationiteration", onBeat);
+  });
 })();

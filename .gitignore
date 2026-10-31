@@ -8,6 +8,7 @@ __pycache__/
 .vercel/
 dist/
 node_modules/
+_backup*/
 
 # Superseded local drafts and unused font assets stay on this Mac.
 OPEN-ME.txt

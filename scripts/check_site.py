@@ -8,7 +8,7 @@ from urllib.parse import unquote, urlsplit
 
 
 EXPECTED_PAGES = {
-    "index.html", "work.html", "contact.html", "resume.html",
+    "index.html", "work.html", "contact.html", "resume.html", "404.html",
     "work/oramas.html", "work/hilo-design.html",
     "work/smile-guard.html", "work/nilah-collective.html",
 }

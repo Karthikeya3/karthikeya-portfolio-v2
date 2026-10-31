@@ -25,6 +25,7 @@ def build(source):
         "contact.html": module.build_contact(),
         "resume.html": module.build_resume(),
     }
+    pages["404.html"] = module.build_404()
     for slug, case in module.CASES.items():
         if not isinstance(slug, str) or not slug or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in slug):
             raise ValueError("Case-study slugs must contain only lowercase letters, digits, and hyphens.")
@@ -52,6 +53,8 @@ def build(source):
         destination.write_text(content, encoding="utf-8")
     for folder in assets:
         shutil.copytree(folder, output / "assets" / folder.name)
+    for name, text in module.side_files().items():
+        (output / name).write_text(text, encoding="utf-8")
     print(f"Built {len(pages)} pages into {output}", flush=True)
     subprocess.run([
         sys.executable, str(Path(__file__).with_name("check_site.py")),

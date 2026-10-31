@@ -1551,3 +1551,931 @@
     .agency-closing .highlights span { font-size: 10px; }
   }
 }
+
+
+@layer story-motion {
+  /* Each milestone is introduced by JS; the scroll line follows the reader. */
+  .journey-step.is-seen .journey-body { animation: none; }
+  .journey-marker { transition: background-color .45s, color .45s, border-color .45s, box-shadow .45s; }
+  .journey-step.is-seen .journey-marker { box-shadow: 0 0 0 7px color-mix(in srgb, var(--blue) 12%, transparent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .agency-stage, .role-choice, .work-view-switch button { transition: background-color .25s, color .25s, border-color .25s, transform .25s; }
+    .agency-stage:hover, .role-choice:hover { transform: translateY(-3px); }
+    .agency-panel.is-active, .contribution-panel.is-active, .role-result.is-active { animation: none; }
+    .collection__scroll label { transition: transform .3s; }
+    .collection__scroll label:hover { transform: translateY(-5px); }
+    .picker > input:checked ~ .entries .entry { animation-duration: .65s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  @media print { *, *::before, *::after { animation: none !important; transform: none !important; } }
+}
+
+
+@layer integrated-story-photos {
+  .college-journey-photo { margin: 28px 0 0; max-width: 650px; }
+  .college-journey-photo a { display: block; border-radius: 12px; overflow: hidden; }
+  .college-journey-photo img { display: block; width: 100%; height: auto; }
+  .college-journey-photo figcaption { margin-top: 10px; font-size: 12px; line-height: 1.6; color: var(--label-2); }
+  .college-journey-photo a:focus-visible { outline: 2px solid var(--link); outline-offset: 5px; }
+}
+
+
+@layer integrated-story-photos {
+  .home-strengths .section-top { align-items: center; gap: 40px; }
+  .media-intro-photo { width: 180px; flex-shrink: 0; margin: 0; }
+  .media-intro-photo a { display: block; overflow: hidden; border-radius: 10px; }
+  .media-intro-photo img { width: 100%; height: auto; display: block; }
+  .media-intro-photo figcaption { font-size: 11px; line-height: 1.6; margin-top: 10px; color: var(--label-2); }
+  .media-intro-photo a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+  @media(max-width:734px) {
+    .home-strengths .section-top { align-items: flex-start; }
+    .media-intro-photo { width: 140px; }
+  }
+}
+
+
+/* A quieter, more deliberate color and motion finish. */
+@layer premium-finish {
+  @media screen {
+    :root {
+      --accent: #c3532e;
+      --accent-strong: #a94324;
+      --accent-soft: #f0e1d7;
+      --accent-ink: #fffaf3;
+      --feature-line: #68796e;
+      --feature-muted: #d0d6cb;
+      --feature-caption: #c9d0c4;
+      --feature-ink: #f2f1e6;
+      --feature-inset: #24382f;
+      --feature-tile: #30483b;
+      --motion-standard: cubic-bezier(.22, .68, 0, 1);
+      --motion-enter: cubic-bezier(.2, .82, .2, 1);
+
+      /* Keep existing component tokens, but give them shared color roles. */
+      --blue: var(--accent);
+      --blue-hov: var(--accent-strong);
+      --link: var(--accent-strong);
+      --focus: #c3532e;
+      --on-blue: var(--accent-ink);
+    }
+
+    :root[data-theme="dark"] {
+      --accent: #e18b65;
+      --accent-strong: #efae8c;
+      --accent-soft: #46372f;
+      --accent-ink: #20251f;
+      --feature-line: #748477;
+      --feature-muted: #d4dbd0;
+      --feature-caption: #c5cec1;
+      --feature-ink: #f4f0e7;
+      --feature-inset: #28372e;
+      --feature-tile: #37483a;
+      --blue: var(--accent);
+      --blue-hov: var(--accent-strong);
+      --link: var(--accent-strong);
+      --focus: #efae8c;
+      --on-blue: var(--accent-ink);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --accent: #e18b65;
+        --accent-strong: #efae8c;
+        --accent-soft: #46372f;
+        --accent-ink: #20251f;
+        --feature-line: #748477;
+        --feature-muted: #d4dbd0;
+        --feature-caption: #c5cec1;
+        --feature-ink: #f4f0e7;
+        --feature-inset: #28372e;
+        --feature-tile: #37483a;
+        --blue: var(--accent);
+        --blue-hov: var(--accent-strong);
+        --link: var(--accent-strong);
+        --focus: #efae8c;
+        --on-blue: var(--accent-ink);
+      }
+    }
+
+    /* Theme changes settle across the page instead of snapping between palettes. */
+    body, .nav, .btn, .iconbtn, .tabbar, .footer, .tile, .entry,
+    .project-media, .brand-panel, .contribution-panel, .role-case,
+    .work-view-switch button, .agency-stage, .role-choice,
+    .directory-brand, .brand-orb, .module, .jobchip, .agency-diagram,
+    .agency-nodes li {
+      transition-property: color, background-color, border-color, box-shadow, transform;
+      transition-duration: 420ms;
+      transition-timing-function: var(--motion-standard);
+    }
+
+    .agency-panel, .agency-stage { border-color: var(--feature-line); }
+    .agency-intro > div > p:not(.eyebrow), .agency-detail > p:not(.eyebrow),
+    .agency-detail li, .agency-note { color: var(--feature-muted); }
+    .agency-intro .agency-instruction, .node-index,
+    .agency-nodes li + li::before, .agency-detail li::before,
+    .agency-proof b, .agency-outcomes > p { color: var(--accent-strong); }
+    .agency-intro figcaption { color: var(--feature-caption); }
+    .agency-diagram { background: var(--feature-inset); }
+    .agency-nodes li {
+      color: var(--feature-ink);
+      background: var(--feature-tile);
+      border-color: var(--feature-line);
+    }
+
+    .directory-brand[aria-pressed="true"] { background: var(--accent-soft); }
+    .directory-brand[aria-pressed="true"] .brand-orb,
+    .brand-option[aria-pressed="true"] .brand-orb {
+      outline-color: var(--accent);
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 14%, transparent);
+      transform: translateY(-2px) scale(1.025);
+    }
+
+    .agency-stage {
+      border-color: var(--feature-line);
+      transition: color 320ms var(--motion-standard),
+                  background-color 320ms var(--motion-standard),
+                  border-color 320ms var(--motion-standard),
+                  transform 320ms var(--motion-standard),
+                  box-shadow 320ms var(--motion-standard);
+    }
+    .agency-stage[aria-pressed="true"] {
+      color: var(--accent-ink);
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      box-shadow: 0 8px 22px -16px color-mix(in srgb, var(--accent) 65%, transparent);
+    }
+    .btn, .agency-stage, .role-choice, .directory-brand, .work-view-switch button {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active, .agency-stage:active, .role-choice:active,
+    .work-view-switch button:active { transform: scale(.985); }
+    .brand-option:active .brand-orb, .directory-brand:active .brand-orb {
+      transform: scale(.97);
+    }
+  }
+
+}
+
+
+/* Apple-inspired type, softened geometry, and glass navigation. */
+@layer apple-polish {
+  @media screen {
+    :root {
+      --sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Portfolio Inter", system-ui, sans-serif;
+      --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Portfolio Inter", system-ui, sans-serif;
+      --nav-bg: rgba(245, 243, 238, .76);
+      --glass-edge: rgba(255, 255, 255, .7);
+      --glass-shadow: 0 10px 30px -18px rgba(28, 32, 29, .48);
+      --radius: 20px;
+      --radius-lg: 28px;
+      --radius-sm: 12px;
+    }
+
+    :root[data-theme="dark"] {
+      --nav-bg: rgba(28, 32, 29, .74);
+      --glass-edge: rgba(255, 255, 255, .14);
+      --glass-shadow: 0 12px 34px -18px rgba(0, 0, 0, .72);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --nav-bg: rgba(28, 32, 29, .74);
+        --glass-edge: rgba(255, 255, 255, .14);
+        --glass-shadow: 0 12px 34px -18px rgba(0, 0, 0, .72);
+      }
+    }
+
+    body { font-family: var(--sf); font-size: 17px; letter-spacing: -.018em; }
+    .headline-xl { font-family: var(--display); font-weight: 600; letter-spacing: -.045em; }
+    .headline, .headline-sm, .title, .project-info h3, .milestone h3,
+    .highlights b, .case-hero .headline-xl { font-family: var(--display); }
+    .headline { letter-spacing: -.035em; }
+    .headline-sm { letter-spacing: -.03em; }
+    .body, .specs dt, .specs dd, .era li, .bullets li { letter-spacing: -.018em; }
+
+    .nav {
+      background: var(--nav-bg);
+      border-bottom-color: color-mix(in srgb, var(--separator) 72%, transparent);
+      box-shadow: 0 1px 0 color-mix(in srgb, var(--glass-edge) 70%, transparent);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      backdrop-filter: saturate(180%) blur(24px);
+    }
+    .tabbar {
+      background: var(--nav-bg);
+      border-color: color-mix(in srgb, var(--separator) 72%, transparent);
+      box-shadow: var(--glass-shadow);
+      -webkit-backdrop-filter: saturate(180%) blur(26px);
+      backdrop-filter: saturate(180%) blur(26px);
+    }
+
+    .brand-mark { border-radius: 12px; }
+    .btn, .btn--sm { border-radius: 999px; }
+    .btn { min-height: 50px; padding-inline: 25px; }
+    .btn--sm { min-height: 40px; padding-inline: 17px; }
+    .iconbtn { border-radius: 50%; }
+    .hero-visual { perspective: 1000px; }
+    .portrait-frame {
+      border-radius: 20px;
+      transform: rotate(1deg);
+      transition: transform 650ms var(--motion-enter), box-shadow 650ms var(--motion-standard);
+    }
+    .portrait-frame picture { border-radius: 12px; }
+    .portrait-frame:hover { transform: rotate(0deg) translateY(-3px); box-shadow: 0 24px 54px -34px var(--label-3); }
+    .portrait-note { border-radius: 14px; }
+
+    .project-media, .project-card--hilo .project-media picture,
+    .case-cover picture, .brand-panel, .contribution-panel,
+    .work-page .entry, .role-case, .tile, .nextup, .cv,
+    .agency-panel, .agency-stage, .agency-nodes li,
+    .brand-panel-visual, .shot, .portrait {
+      border-radius: 20px;
+    }
+    .project-card--hilo .project-media picture { border-radius: 14px; }
+    .brand-panel-visual picture { border-radius: 12px; }
+    .role-choice { border-radius: 12px; }
+    .module, .jobchip, .role-scope-tags li, .brand-panel .chips li { border-radius: 999px; }
+    .brand-panel-mark:has(.brand-logo) { border-radius: 20px; }
+
+    .work-view-switch { padding: 5px; border-radius: 999px; }
+    .work-view-switch button { border-radius: 999px; }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    @media screen {
+      :root { --nav-bg: rgba(245, 243, 238, .96); }
+      :root[data-theme="dark"] { --nav-bg: rgba(28, 32, 29, .96); }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) { --nav-bg: rgba(28, 32, 29, .96); }
+      }
+    }
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Work page — browse first, read second.
+   Shaped after the hilodesign.co storefront: a round collection row
+   you swipe, filter chips under it, then the content. On a phone the
+   circles must be reachable without scrolling past a wall of copy.
+   ════════════════════════════════════════════════════════════════ */
+@layer work-browse {
+  @media screen {
+
+    /* The chosen company reads as a ring, like the storefront. The ring is an
+       ::after at inset:-7px, so the avatar itself must NOT clip — round the
+       inner mark instead. */
+    .coll__av { border-radius: 50%; overflow: visible; }
+    .coll__av::after { border-radius: 50%; }
+    .coll__av > .brand-logo,
+    .coll__av > .brand-logo > img {
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    @media (max-width: 734px) {
+      .coll__av, .coll__av::after { border-radius: 50%; }
+    }
+
+    /* filter chips: one swipeable line, left aligned, like the storefront */
+    .work-page .jobchips {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .work-page .jobchips::-webkit-scrollbar { display: none; }
+    .work-page .jobchip { flex: 0 0 auto; scroll-snap-align: center; }
+
+    @media (max-width: 734px) {
+      /* 1 · shrink the hero so the circles clear the fold */
+      .work-page > .hero {
+        padding-top: clamp(18px, 5vw, 28px);
+        padding-bottom: 0;
+      }
+      .work-page > .hero .headline-xl {
+        font-size: clamp(34px, 11vw, 46px);
+        max-width: none;
+      }
+      .work-page > .hero .intro {
+        font-size: 16px;
+        line-height: 1.5;
+        margin-top: 12px !important;
+        max-width: 30ch;
+      }
+      .work-page .work-view-note {
+        font-size: 12px;
+        line-height: 1.5;
+        margin-top: 12px;
+        opacity: .75;
+      }
+
+      /* 2 · the view switch sits tight under the copy */
+      .work-view-switch { margin-block: 18px; }
+
+      /* 3 · swipe replaces the arrows — they cost a row and teach nothing */
+      .collection__nav.is-on { display: none; }
+
+      /* 4 · tighter, rounder, more per screen */
+      .work-page .section--tight { padding-top: 4px; }
+      .work-page .collection__scroll { gap: 14px; padding-inline: 0; }
+      .work-page .coll__av { width: 74px; height: 74px; }
+      .work-page .coll b {
+        font-size: 12px;
+        line-height: 1.3;
+        max-width: 9ch;
+      }
+
+      /* 5 · the entry below starts closer and leads with the name */
+      .work-page .entry { padding-top: 6px; }
+      .work-page .entry .headline-sm { font-size: clamp(28px, 8.5vw, 36px); }
+      .work-page .entry .body-lg { font-size: 15px; line-height: 1.55; }
+      .work-page .jobs { margin-top: 26px !important; }
+      .work-page .jobchips {
+        margin-inline: calc(var(--gutter) * -1);
+        padding-inline: var(--gutter);
+      }
+    }
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Verified-data graphics: the spend chart, the system map, the
+   stat tiles. No library and no script — an SVG, a grid and a list.
+   Series colours are validated for colour-vision deficiency against
+   both the light and the dark surface; text stays in ink tokens and
+   never wears a series colour.
+   ════════════════════════════════════════════════════════════════ */
+@layer viz {
+  @media screen {
+    :root {
+      --series-meta: #c34d28;
+      --series-goog: #2a6fb0;
+      --chart-grid: color-mix(in srgb, var(--label) 11%, transparent);
+    }
+    :root[data-theme="dark"] {
+      --series-meta: #d9754c;
+      --series-goog: #5a93d6;
+      --chart-grid: color-mix(in srgb, var(--label) 17%, transparent);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --series-meta: #d9754c;
+        --series-goog: #5a93d6;
+        --chart-grid: color-mix(in srgb, var(--label) 17%, transparent);
+      }
+    }
+
+    /* ── the chart ────────────────────────────────────────────── */
+    .chart-fig { margin: 0; }
+    .chart__title {
+      font: 600 clamp(17px, 2vw, 20px)/1.3 var(--display);
+      letter-spacing: -.03em; color: var(--label); margin-bottom: 14px;
+    }
+    .chart__legend { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 18px; }
+    .chart__key {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--label-2);     /* ink, not the series colour */
+    }
+    .chart__key::before {
+      content: ""; width: 11px; height: 11px; border-radius: 3px; flex: 0 0 auto;
+    }
+    .chart__key--meta::before { background: var(--series-meta); }
+    .chart__key--goog::before { background: var(--series-goog); }
+
+    .chart__plot { overflow-x: auto; scrollbar-width: thin; }
+    .chart { width: 100%; height: auto; display: block; }
+    .chart__grid { stroke: var(--chart-grid); stroke-width: 1; }
+    .chart__year { stroke: var(--chart-grid); stroke-width: 1; stroke-dasharray: 2 4; }
+    .chart__ytick, .chart__xtick {
+      font: 400 11px/1 var(--sf); fill: var(--label-3); letter-spacing: .01em;
+    }
+    .chart__xtick { font-weight: 500; }
+    .chart__seg--meta { fill: var(--series-meta); }
+    .chart__seg--goog { fill: var(--series-goog); }
+    .chart__bar { transition: opacity .18s var(--ease); }
+    .chart__plot:hover .chart__bar { opacity: .45; }
+    .chart__plot:hover .chart__bar:hover { opacity: 1; }
+    .chart__peak {
+      font: 600 11.5px/1 var(--sf); fill: var(--label); letter-spacing: -.01em;
+    }
+
+    .chart__data { margin-top: 20px; }
+    .chart__data summary {
+      font-size: 13px; color: var(--link); cursor: pointer;
+      padding: 7px 0; width: fit-content;
+    }
+    .chart__data summary:hover { text-decoration: underline; }
+    .chart__scroll { max-height: 340px; overflow: auto; margin-top: 10px; }
+    .chart__data table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .chart__data caption { text-align: left; color: var(--label-3); font-size: 12px;
+                           padding-bottom: 8px; }
+    .chart__data th, .chart__data td {
+      text-align: right; padding: 7px 10px;
+      border-bottom: 1px solid var(--separator);
+    }
+    .chart__data thead th { position: sticky; top: 0; background: var(--bg);
+                            color: var(--label-2); font-weight: 500; }
+    .chart__data tbody th { text-align: left; font-weight: 400; color: var(--label-2); }
+    .section--alt .chart__data thead th { background: var(--bg-alt); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .chart__bar { transition: none; }
+    }
+    @media (max-width: 734px) {
+      /* keep the bars legible — swipe the chart like the collection row */
+      .chart { min-width: 580px; }
+    }
+
+    /* ── the system map ───────────────────────────────────────── */
+    .smap { margin: 0; }
+    .smap__title {
+      font: 600 clamp(17px, 2vw, 20px)/1.3 var(--display);
+      letter-spacing: -.03em; color: var(--label); margin-bottom: 22px;
+    }
+    .smap__row {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px; counter-reset: stage; position: relative;
+    }
+    .smap__stage {
+      position: relative; padding: 18px 14px 16px;
+      border-radius: var(--radius-sm, 10px);
+      background: var(--bg); border: 1px solid var(--separator);
+    }
+    .section--alt .smap__stage { background: var(--bg-alt); }
+    .smap__stage::after {          /* the spine, drawn between stages */
+      content: ""; position: absolute; top: 50%; right: -10px; width: 10px;
+      height: 1px; background: var(--separator);
+    }
+    .smap__stage:last-child::after { display: none; }
+    .smap__step {
+      display: block; font: 600 10px/1 var(--sf); letter-spacing: .1em;
+      color: var(--link); margin-bottom: 9px;
+    }
+    .smap__stage h4 {
+      font: 600 15px/1.2 var(--display); letter-spacing: -.02em;
+      color: var(--label); margin-bottom: 4px;
+    }
+    .smap__count { font-size: 12px; color: var(--label-2); margin-bottom: 12px; }
+    .smap__mods { display: flex; flex-wrap: wrap; gap: 5px; }
+    .smap__mods li {
+      font-size: 11px; line-height: 1.35; color: var(--label-2);
+      background: color-mix(in srgb, var(--label) 6%, transparent);
+      border-radius: 5px; padding: 4px 7px;
+    }
+    .smap__under { margin-top: 14px; padding: 16px 14px;
+                   border-radius: var(--radius-sm, 10px);
+                   border: 1px dashed var(--separator); }
+    .smap__under-label {
+      font: 600 10px/1 var(--sf); letter-spacing: .1em; text-transform: uppercase;
+      color: var(--label-3); margin-bottom: 11px;
+    }
+    .smap__note { margin-top: 14px; font-size: 12px; color: var(--label-3); }
+
+    @media (max-width: 980px) {
+      .smap__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .smap__stage:nth-child(3)::after { display: none; }
+    }
+    @media (max-width: 560px) {
+      .smap__row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .smap__stage::after { display: none; }
+      .smap__stage { padding: 14px 11px 13px; }
+    }
+
+    /* ── stat tiles ───────────────────────────────────────────── */
+    .vstats {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(12px, 1.6vw, 18px);
+    }
+    .vstat {
+      padding: clamp(18px, 2.2vw, 26px);
+      border-radius: var(--radius, 14px);
+      background: var(--bg); border: 1px solid var(--separator);
+    }
+    .section--alt .vstat { background: var(--bg-alt); }
+    .vstat b {
+      display: block; font: 600 clamp(26px, 3.4vw, 40px)/1 var(--display);
+      letter-spacing: -.05em; color: var(--label);
+    }
+    .vstat span { display: block; margin-top: 9px; font-size: 14px; color: var(--label); }
+    .vstat small { display: block; margin-top: 5px; font-size: 12px; line-height: 1.5;
+                   color: var(--label-3); }
+    @media (max-width: 860px) { .vstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 460px) { .vstats { grid-template-columns: 1fr; } }
+  }
+
+  /* the printed résumé and case studies keep the data, drop the chrome */
+  @media print {
+    .chart__plot:hover .chart__bar { opacity: 1; }
+    .chart__data { display: none; }
+    .smap__stage, .vstat { border-color: #ccc; }
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   The journey as a snake: a centred spine that fills as you travel
+   down it, stages alternating left and right, each with its own icon.
+   Below 900px it folds back to a single column — a zig-zag needs
+   width, and a phone hasn't got it.
+   ════════════════════════════════════════════════════════════════ */
+@layer snake {
+  @media screen {
+
+    /* ── the marker: icon in a ring, number as a small badge ── */
+    .journey-marker {
+      width: 54px; height: 54px;
+      background: var(--bg);
+      border: 1px solid var(--separator);
+      color: var(--label-3);
+      font-size: 0;                      /* the <i> is positioned, not inline */
+      overflow: visible;
+    }
+    .journey-marker svg {
+      width: 23px; height: 23px;
+      transition: transform .5s var(--spring, cubic-bezier(.2,.82,.2,1));
+    }
+    .journey-marker i {
+      position: absolute; top: -5px; right: -7px;
+      display: grid; place-items: center;
+      width: 21px; height: 21px; border-radius: 50%;
+      background: var(--bg-alt); color: var(--label-3);
+      font: 600 9.5px/1 var(--sf); font-style: normal; letter-spacing: .04em;
+      border: 1px solid var(--separator);
+      transition: background-color .4s var(--ease), color .4s var(--ease),
+                  border-color .4s var(--ease);
+    }
+    .journey-step.is-seen .journey-marker { border-color: var(--link); color: var(--link); }
+    .journey-step.is-seen .journey-marker i {
+      background: var(--link); color: var(--on-blue); border-color: var(--link);
+    }
+    /* the icon settles with a single spring — one gesture, not a loop */
+    .journey-step.is-seen .journey-marker svg { animation: snake-pop .62s var(--ease) both; }
+    @keyframes snake-pop {
+      0%   { transform: scale(.55) rotate(-12deg); opacity: 0; }
+      55%  { transform: scale(1.12) rotate(3deg);  opacity: 1; }
+      100% { transform: scale(1) rotate(0);        opacity: 1; }
+    }
+
+    /* ── the zig-zag, desktop only ── */
+    @media (min-width: 900px) {
+      .home-journey .journey-track { max-width: 1080px; margin-inline: auto; }
+
+      /* the spine moves to the centre and the fill follows it */
+      .home-journey .journey-line {
+        left: 50%; transform: translateX(-50%);
+        top: 26px; bottom: 26px;
+      }
+
+      .home-journey .journey-step {
+        grid-template-columns: minmax(0, 1fr) 136px minmax(0, 1fr);
+        gap: 0 0;
+        padding-bottom: clamp(56px, 6vw, 88px);
+        align-items: start;
+      }
+      .home-journey .journey-marker {
+        grid-column: 2; grid-row: 1 / span 2;
+        justify-self: center; align-self: start;
+        position: relative; z-index: 2;
+      }
+
+      /* odd steps sit to the right of the spine, even steps to the left */
+      .home-journey .journey-step[data-side="right"] .journey-date  { grid-column: 3; grid-row: 1; }
+      .home-journey .journey-step[data-side="right"] .journey-body  { grid-column: 3; grid-row: 2; }
+      .home-journey .journey-step[data-side="left"]  .journey-date  { grid-column: 1; grid-row: 1; }
+      .home-journey .journey-step[data-side="left"]  .journey-body  { grid-column: 1; grid-row: 2; }
+      .home-journey .journey-step[data-side="left"] .journey-date,
+      .home-journey .journey-step[data-side="left"] .journey-body { text-align: right; }
+      .home-journey .journey-step[data-side="left"] .journey-date { max-width: none; justify-self: end; }
+      .home-journey .journey-step[data-side="left"] .journey-body > * { margin-left: auto; }
+      .home-journey .journey-step[data-side="left"] .journey-body .link { flex-direction: row-reverse; }
+
+      .home-journey .journey-date { padding-top: 15px; }
+      /* clear the branch line, so the label never sits on top of it */
+      .home-journey .journey-step[data-side="right"] .journey-date,
+      .home-journey .journey-step[data-side="right"] .journey-body { padding-left: 14px; }
+      .home-journey .journey-step[data-side="left"] .journey-date,
+      .home-journey .journey-step[data-side="left"] .journey-body { padding-right: 14px; }
+      .home-journey .journey-body { position: relative; padding-top: 4px; }
+
+      /* the branch off the spine into each card. Anchored to the marker, not
+         the card, so it always meets the circle however tall the text runs. */
+      .home-journey .journey-marker::after {
+        content: ""; position: absolute; top: 50%; z-index: 0;
+        width: 28px; height: 2px; margin-top: -1px;
+        background: var(--separator);
+        transform: scaleX(0); transition: transform .5s var(--ease) .1s,
+                                          background-color .45s var(--ease);
+        pointer-events: none;
+      }
+      .home-journey .journey-step[data-side="right"] .journey-marker::after {
+        left: 100%; margin-left: 5px; transform-origin: left center;
+      }
+      .home-journey .journey-step[data-side="left"] .journey-marker::after {
+        right: 100%; margin-right: 5px; transform-origin: right center;
+      }
+      .home-journey .journey-step.is-seen .journey-marker::after {
+        background: var(--link); transform: scaleX(1);
+      }
+
+      /* keep the line length comfortable and hug the spine, so the eye
+         zig-zags across a narrow channel instead of the full width */
+      .home-journey .journey-body { max-width: 430px; }
+      .home-journey .journey-date { max-width: 260px; }
+      .home-journey .journey-step[data-side="right"] .journey-body,
+      .home-journey .journey-step[data-side="right"] .journey-date { justify-self: start; }
+      .home-journey .journey-step[data-side="left"] .journey-body,
+      .home-journey .journey-step[data-side="left"] .journey-date { justify-self: end; }
+
+      /* the photo inside a step shouldn't outgrow its half */
+      .home-journey .college-journey-photo { max-width: 420px; }
+      .home-journey .journey-step[data-side="left"] .college-journey-photo { margin-left: auto; }
+    }
+
+    /* ── below the zig-zag breakpoint the column is narrow: scale the
+          marker back down so it still fits its track ── */
+    @media (max-width: 899px) {
+      .home-journey .journey-step { grid-template-columns: 46px minmax(0, 1fr); }
+      .home-journey .journey-line { left: 22px; }
+      .journey-marker { width: 40px; height: 40px; }
+      .journey-marker svg { width: 18px; height: 18px; }
+      .journey-marker i {
+        width: 17px; height: 17px; font-size: 8.5px; top: -4px; right: -5px;
+      }
+    }
+    @media (max-width: 734px) {
+      .home-journey .journey-step { grid-template-columns: 42px minmax(0, 1fr); gap: 0 16px; }
+      .home-journey .journey-line { left: 20px; }
+      .journey-marker { width: 38px; height: 38px; }
+      .journey-marker svg { width: 17px; height: 17px; }
+    }
+
+    /* ── reduced motion: arrive, don't perform ── */
+    @media (prefers-reduced-motion: reduce) {
+      .journey-step.is-seen .journey-marker svg { animation: none; }
+      .journey-marker svg, .journey-marker i { transition: none; }
+      .home-journey .journey-marker::after { transition: none; transform: scaleX(1); }
+    }
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Work page, arranged so the structure carries the meaning:
+     who the company is → what I did → what came of it → go deeper
+   Left aligned, labelled, and tight at the top so the circles are
+   the first thing you reach rather than the fourth.
+   ════════════════════════════════════════════════════════════════ */
+@layer worktop {
+  @media screen {
+
+    /* ── the top: a heading, one line, then straight into choosing ── */
+    .work-page > .work-top {
+      text-align: left;
+      padding-top: clamp(26px, 4vw, 52px);
+      padding-bottom: 0;
+    }
+    .work-page > .work-top .headline-xl { max-width: none; }
+    .work-sub {
+      margin-top: 12px; max-width: 46ch;
+      font-size: 15px; line-height: 1.55; color: var(--label-2);
+    }
+
+    /* ── the view switch: a control, not a banner ── */
+    .work-view-switch {
+      margin: clamp(20px, 2.6vw, 28px) 0 0;
+      padding: 3px;
+      gap: 2px;
+      width: fit-content;
+    }
+    .work-view-switch button {
+      padding: 7px 15px;
+      font-size: 13px;
+      letter-spacing: -.01em;
+    }
+
+    /* the switch now lives in the content column, so it lines up with
+       the heading instead of hugging the viewport edge */
+    .work-switch-row { display: flex; }
+
+    /* the collection row starts on the same left edge as everything else,
+       so the page reads as one column rather than three alignments */
+    .work-page .collection__scroll { justify-content: flex-start; }
+
+    /* the circles come straight after the switch */
+    .work-page #work-company-view > .section--tight,
+    .work-page .work-role-view { padding-top: clamp(18px, 2.4vw, 26px); }
+
+    /* ── the entry: a readable column, not a centred poster ── */
+    .work-page .entry { text-align: left; }
+    .work-page .entry__head { max-width: 62ch; }
+    .work-page .entry__name {
+      font: 600 clamp(30px, 4.4vw, 46px)/1.08 var(--display);
+      letter-spacing: -.045em; color: var(--label);
+    }
+    .work-page .entry__meta {
+      margin-top: 9px;
+      font-size: 13px; line-height: 1.5; color: var(--label-3);
+    }
+    .work-page .entry__meta span { padding: 0 4px; }
+    .work-page .entry__line {
+      margin-top: 16px; max-width: 54ch;
+      font-size: clamp(16px, 1.5vw, 18px); line-height: 1.6; color: var(--label-2);
+    }
+
+    /* every block says what it is, so the page reads as a structure */
+    .work-page .entry__label {
+      font: 590 11px/1 var(--sf); letter-spacing: .1em; text-transform: uppercase;
+      color: var(--label-3); margin-bottom: 14px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--separator);
+    }
+    .work-page .entry__block { margin-top: clamp(30px, 3.6vw, 44px); }
+    .work-page .jobs { text-align: left; }
+    .work-page .jobchips { justify-content: flex-start; }
+    .work-page .jobdetails { text-align: left; }
+    .work-page .jobdetail p { max-width: 58ch; margin-inline: 0; }
+
+    .work-page .entry__foot {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px;
+      margin-top: clamp(26px, 3.2vw, 38px);
+    }
+    .work-page .entry__foot .brand-links { margin: 0; }
+
+    /* numbers sit left with the rest, and breathe on their own row */
+    .work-page .entry__block .highlights { justify-items: start; }
+    .work-page .entry__block .highlights > div:first-child { padding-left: 0; }
+
+    @media (max-width: 734px) {
+      .work-page > .work-top { padding-top: 20px; }
+      .work-sub { font-size: 14px; margin-top: 10px; }
+      .work-view-switch { margin-top: 18px; }
+      .work-view-switch button { padding: 6px 13px; font-size: 12.5px; }
+      .work-page #work-company-view > .section--tight { padding-top: 16px; }
+
+      .work-page .entry__head { max-width: none; }
+      .work-page .entry__line { font-size: 15px; margin-top: 13px; }
+      .work-page .entry__block { margin-top: 26px; }
+      .work-page .entry__block .highlights { gap: 0; }
+      .work-page .entry__block .highlights > div {
+        padding: 12px 0; border-left: 0;
+        border-bottom: 1px solid var(--separator);
+      }
+      .work-page .entry__block .highlights > div:last-child { border-bottom: 0; }
+    }
+  }
+}
+
+/* ── Role ring ────────────────────────────────────────────────────────
+   The hero visual. The portrait sits in the middle; the ten roles are
+   dots on a ring around it, each joined to the centre by a spoke. A ball
+   travels the ring and rests on every role. There are no labels around
+   the ring. As the ball goes round, an accent arc fills the track behind
+   it; when it lands, the dot pulses, the spoke lights, and the counter
+   underneath names the role, shows its headline figure (main.js counts the
+   digits up) and pops in two or three stat chips.
+
+   Timing. Ten roles share one cycle (--ring-cycle); role i owns the
+   window from i/10 to (i+1)/10 of it, so every per-role animation below is
+   delayed by i tenths of the cycle. Inside that window the ball rests for
+   the first 78% and travels for the last 22%; the dot, spoke and counter
+   stay lit until the ball lands on the next role, so the text changes
+   exactly when the ball arrives. The arc and the ball pop run on the same
+   clock. Hovering the figure pauses everything together.
+   If you add or remove a role in build.py, regenerate ring-spin and
+   ring-progress (one rest and one move per role) and keep the 10% windows
+   in step. CSS only, except the digit count-up. */
+:root { --ring-cycle: 32s; }
+@media (min-width: 735px) { .home-hero:has(.hero-visual--ring) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.hero-visual--ring { padding: 20px 0 0; max-width: 410px; }
+.hero-visual--ring::before { top: -8px; left: -14px; }
+.ring-figure { margin: 0; }
+.ring { position: relative; width: 100%; aspect-ratio: 1; }
+.ring__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ring__trackline { fill: none; stroke: var(--separator); stroke-width: .4; stroke-dasharray: .9 1.4; stroke-linecap: round; }
+/* The progress arc: the track filling behind the ball. 263.89 is 2π × 42,
+   the circumference of the dots' circle in viewBox units; a full offset is
+   empty, zero is a complete ring. Rotated so it starts at the top. */
+.ring__progress { fill: none; stroke: var(--accent); stroke-width: .55; stroke-linecap: round; opacity: .55; stroke-dasharray: 263.89; stroke-dashoffset: 263.89; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.ring__spoke { stroke: var(--separator); stroke-width: .35; }
+.ring__dot { fill: var(--bg); stroke: var(--label-2); stroke-width: .5; transform-box: fill-box; transform-origin: center; }
+/* The landing pulse: a ring that expands from the dot and fades, once per landing. */
+.ring__pulse { fill: none; stroke: var(--accent); stroke-width: .5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ring__arm { position: absolute; inset: 0; transform-origin: 50% 50%; }
+/* The ball rides the dots' radius: build.py puts them at r=42 of 100, so top is 50 - 42. */
+.ring__ball { position: absolute; left: 50%; top: 8%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--bg); }
+.ring__portrait { position: absolute; left: 50%; top: 50%; width: 36%; height: 36%; transform: translate(-50%, -50%); border-radius: 50%; object-fit: cover; object-position: center 18%; border: 4px solid var(--bg); box-shadow: 0 0 0 1px var(--separator), 0 18px 40px -30px var(--label-3); }
+
+/* The counter: one block per role, stacked in the same box and shown in
+   turn. The role as an eyebrow, the headline figure big with a few words
+   beside it, then the stat chips. No sentences. */
+.ring__proof { position: relative; list-style: none; margin: 12px 0 0; padding: 0; min-height: 168px; }
+.ring__proof > li { position: absolute; inset: 0; opacity: 0; }
+.ring__role { display: flex; align-items: baseline; gap: 12px; margin: 0; font: 500 11px/1.5 var(--sf); letter-spacing: .13em; text-transform: uppercase; color: var(--accent); }
+.ring__index { font: 400 11px/1.5 var(--sf-mono); letter-spacing: 0; color: var(--label-3); }
+.ring__value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 10px 0 0; }
+.ring__value b { font: 600 clamp(44px, 4vw, 58px)/1 var(--display); letter-spacing: -.055em; color: var(--label); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ring__value span { font-size: 14px; line-height: 1.4; letter-spacing: -.015em; color: var(--label-2); }
+.ring__chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; }
+.ring__chips li { padding: 5px 10px 6px; border: 1px solid var(--separator); border-radius: 999px; font: 400 11px/1.3 var(--sf-mono); letter-spacing: -.01em; color: var(--label-2); white-space: nowrap; background: var(--bg-tile); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring__arm { animation: ring-spin var(--ring-cycle) cubic-bezier(.45, 0, .2, 1) infinite; }
+  .ring__progress { animation: ring-progress var(--ring-cycle) cubic-bezier(.45, 0, .2, 1) infinite; }
+  /* the ball pops as it lands: one short loop per role window, aligned to the landings */
+  .ring__ball { animation: ring-land calc(var(--ring-cycle) / 10) cubic-bezier(.2, .82, .2, 1) infinite; }
+  .ring__dot { animation: ring-dot var(--ring-cycle) linear infinite; animation-delay: calc(var(--i) * var(--ring-cycle) / 10); }
+  .ring__pulse { animation: ring-pulse var(--ring-cycle) ease-out infinite; animation-delay: calc(var(--i) * var(--ring-cycle) / 10); }
+  .ring__spoke { animation: ring-spoke var(--ring-cycle) linear infinite; animation-delay: calc(var(--i) * var(--ring-cycle) / 10); }
+  .ring__proof > li { animation: ring-proof var(--ring-cycle) linear infinite; animation-delay: calc(var(--i) * var(--ring-cycle) / 10); }
+  .ring__chips li { opacity: 0; animation: ring-chip var(--ring-cycle) linear infinite; animation-delay: calc(var(--i) * var(--ring-cycle) / 10 + var(--k) * .16s); }
+  /* Hold on a role to read it: the whole figure pauses together, in sync. */
+  .ring-figure:hover .ring__arm, .ring-figure:hover .ring__progress, .ring-figure:hover .ring__ball,
+  .ring-figure:hover .ring__dot, .ring-figure:hover .ring__pulse, .ring-figure:hover .ring__spoke,
+  .ring-figure:hover .ring__proof > li, .ring-figure:hover .ring__chips li { animation-play-state: paused; }
+}
+@keyframes ring-spin {
+  0% { transform: rotate(0deg); }
+  7.8% { transform: rotate(0deg); }
+  10% { transform: rotate(36deg); }
+  17.8% { transform: rotate(36deg); }
+  20% { transform: rotate(72deg); }
+  27.8% { transform: rotate(72deg); }
+  30% { transform: rotate(108deg); }
+  37.8% { transform: rotate(108deg); }
+  40% { transform: rotate(144deg); }
+  47.8% { transform: rotate(144deg); }
+  50% { transform: rotate(180deg); }
+  57.8% { transform: rotate(180deg); }
+  60% { transform: rotate(216deg); }
+  67.8% { transform: rotate(216deg); }
+  70% { transform: rotate(252deg); }
+  77.8% { transform: rotate(252deg); }
+  80% { transform: rotate(288deg); }
+  87.8% { transform: rotate(288deg); }
+  90% { transform: rotate(324deg); }
+  97.8% { transform: rotate(324deg); }
+  100% { transform: rotate(360deg); }
+}
+/* Same rests and moves as ring-spin, as a dash offset: 263.89 × (1 − i/10). */
+@keyframes ring-progress {
+  0% { stroke-dashoffset: 263.89; }
+  7.8% { stroke-dashoffset: 263.89; }
+  10% { stroke-dashoffset: 237.5; }
+  17.8% { stroke-dashoffset: 237.5; }
+  20% { stroke-dashoffset: 211.11; }
+  27.8% { stroke-dashoffset: 211.11; }
+  30% { stroke-dashoffset: 184.72; }
+  37.8% { stroke-dashoffset: 184.72; }
+  40% { stroke-dashoffset: 158.33; }
+  47.8% { stroke-dashoffset: 158.33; }
+  50% { stroke-dashoffset: 131.95; }
+  57.8% { stroke-dashoffset: 131.95; }
+  60% { stroke-dashoffset: 105.56; }
+  67.8% { stroke-dashoffset: 105.56; }
+  70% { stroke-dashoffset: 79.17; }
+  77.8% { stroke-dashoffset: 79.17; }
+  80% { stroke-dashoffset: 52.78; }
+  87.8% { stroke-dashoffset: 52.78; }
+  90% { stroke-dashoffset: 26.39; }
+  97.8% { stroke-dashoffset: 26.39; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes ring-land { 0% { transform: scale(1.45); } 14% { transform: scale(1); } 100% { transform: scale(1); } }
+@keyframes ring-dot { 0%, 9.6% { fill: var(--accent); stroke: var(--accent); transform: scale(1.7); } 10%, 100% { fill: var(--bg); stroke: var(--label-2); transform: scale(1); } }
+@keyframes ring-pulse { 0% { opacity: .6; transform: scale(1.2); } 2.4% { opacity: 0; transform: scale(4.2); } 100% { opacity: 0; transform: scale(4.2); } }
+@keyframes ring-spoke { 0%, 9.6% { stroke: var(--accent); stroke-width: .7; } 10%, 100% { stroke: var(--separator); stroke-width: .35; } }
+@keyframes ring-proof {
+  0% { opacity: 0; transform: translateY(8px); }
+  1.4% { opacity: 1; transform: none; }
+  9.3% { opacity: 1; transform: none; }
+  10%, 100% { opacity: 0; transform: translateY(-5px); }
+}
+@keyframes ring-chip {
+  0%, 1.2% { opacity: 0; transform: translateY(6px) scale(.96); }
+  2.6% { opacity: 1; transform: none; }
+  9.4% { opacity: 1; transform: none; }
+  10%, 100% { opacity: 0; }
+}
+
+/* No motion: the ball goes, the first role stays lit with its figures
+   shown, so the counter is never empty. Print gets the same still frame. */
+@media (prefers-reduced-motion: reduce), print {
+  .ring__ball, .ring__progress, .ring__pulse { display: none; }
+  .ring__proof > li:first-child { opacity: 1; }
+  .ring__dot.ring__first { fill: var(--accent); stroke: var(--accent); transform: scale(1.7); }
+  .ring__spoke.ring__first { stroke: var(--accent); stroke-width: .7; }
+}
+
+@media (max-width: 1099px) {
+  .hero-visual--ring { max-width: 400px; }
+  .ring__value b { font-size: 44px; }
+}
+@media (max-width: 734px) {
+  /* Phone: the ring shrinks to 256px and the counter takes the full text
+     width underneath. */
+  .hero-visual--ring { padding: 0; width: 256px; max-width: 256px; margin: 34px auto 0; }
+  .hero-visual--ring::before { font-size: 52px; top: -22px; left: -34px; }
+  .ring__proof { width: calc(100vw - 2 * var(--gutter)); margin-left: calc((256px - (100vw - 2 * var(--gutter))) / 2); margin-top: 18px; min-height: 188px; }
+  .ring__value b { font-size: 42px; }
+  .ring__value span { font-size: 13px; }
+}
