@@ -352,37 +352,256 @@
   addEventListener("hashchange", openBrandHash);
   openBrandHash();
 
-  /* ── 7. The role ring's counter ─────────────────────────────
-     The ring is CSS: each role's block under it runs a `ring-proof`
-     animation that starts the moment the ball lands on that role, every
-     cycle. We listen for that start and count the headline figure up from
-     zero over the same beat, keeping its currency sign, decimals and
-     suffix ("₹1.05 Cr", "10M+"). Without JavaScript, or with reduced
-     motion, the final figure is simply shown. */
-  Array.prototype.forEach.call(document.querySelectorAll(".ring__proof > li"), function (item) {
-    var figure = item.querySelector(".ring__value b");
-    if (!figure || reduce) return;
-    var final = figure.textContent;
-    var parts = final.match(/^([^\d]*)(\d+(?:\.\d+)?)(.*)$/);
-    if (!parts) return;
-    var prefix = parts[1], target = parseFloat(parts[2]), suffix = parts[3];
-    var decimals = (parts[2].split(".")[1] || "").length;
-    var frame = 0;
-    var count = function () {
-      cancelAnimationFrame(frame);
-      var started = performance.now(), duration = 1100;
+  /* ── 7. The interactive role ring & counter ──────────────────
+     Turns the 10-role visual into a smooth, interactive orbit wheel.
+     Visitors can click any node or indicator, step with arrows or
+     keys, pause/resume, and hover to pause. Arms, spokes, and
+     numbers transition with fluid spring physics. */
+  (function initRoleRing() {
+    var ringFigure = document.querySelector("[data-ring-figure]") || document.querySelector(".ring-figure");
+    if (!ringFigure) return;
+
+    var arm = ringFigure.querySelector(".ring__arm");
+    var ball = ringFigure.querySelector(".ring__ball");
+    var progress = ringFigure.querySelector(".ring__progress");
+    var nodes = ringFigure.querySelectorAll(".ring__node");
+    var spokes = ringFigure.querySelectorAll(".ring__spoke");
+    var proofItems = ringFigure.querySelectorAll(".ring__proof > li");
+    var dotBtns = ringFigure.querySelectorAll(".ring__dot-btn");
+    var prevBtn = ringFigure.querySelector(".ring__nav-btn--prev");
+    var nextBtn = ringFigure.querySelector(".ring__nav-btn--next");
+    var playPauseBtn = ringFigure.querySelector(".ring__playpause");
+    var playIcon = ringFigure.querySelector(".ring__play-icon");
+    var pauseIcon = ringFigure.querySelector(".ring__pause-icon");
+
+    var total = proofItems.length || 10;
+    var circumference = 263.89; // 2 * π * 42
+    var stepAngle = 360 / total; // 36deg
+
+    var currentIndex = 0;
+    var accumulatedRotation = 0;
+    var isPlaying = !reduce;
+    var timer = null;
+    var isHovered = false;
+
+    // Number ticker logic for figures
+    var tickerFrames = {};
+    function animateCounter(itemIndex) {
+      if (reduce) return;
+      var item = proofItems[itemIndex];
+      if (!item) return;
+      var figure = item.querySelector(".ring__value b");
+      if (!figure) return;
+      var final = figure.getAttribute("data-original-val") || figure.textContent.trim();
+      if (!figure.getAttribute("data-original-val")) {
+        figure.setAttribute("data-original-val", final);
+      }
+      var parts = final.match(/^([^\d]*)(\d+(?:\.\d+)?)(.*)$/);
+      if (!parts) return;
+      var prefix = parts[1], target = parseFloat(parts[2]), suffix = parts[3];
+      var decimals = (parts[2].split(".")[1] || "").length;
+
+      if (tickerFrames[itemIndex]) cancelAnimationFrame(tickerFrames[itemIndex]);
+      var started = performance.now();
+      var duration = 950;
       var step = function (now) {
-        var t = Math.min(1, (now - started) / duration);
+        var elapsed = now - started;
+        var t = Math.min(1, elapsed / duration);
         var eased = 1 - Math.pow(1 - t, 3);
         figure.textContent = t < 1 ? prefix + (target * eased).toFixed(decimals) + suffix : final;
-        if (t < 1) frame = requestAnimationFrame(step);
+        if (t < 1) {
+          tickerFrames[itemIndex] = requestAnimationFrame(step);
+        } else {
+          figure.textContent = final;
+        }
       };
-      frame = requestAnimationFrame(step);
-    };
-    var onBeat = function (event) {
-      if (event.target === item && event.animationName === "ring-proof") count();
-    };
-    item.addEventListener("animationstart", onBeat);
-    item.addEventListener("animationiteration", onBeat);
-  });
+      tickerFrames[itemIndex] = requestAnimationFrame(step);
+    }
+
+    function setRole(targetIndex, direction) {
+      targetIndex = (targetIndex % total + total) % total;
+
+      // Calculate continuous forward or backward rotation
+      var diff = targetIndex - currentIndex;
+      if (direction === "next") {
+        if (diff <= 0) diff += total;
+      } else if (direction === "prev") {
+        if (diff >= 0) diff -= total;
+      } else {
+        // Direct click: take shortest circular distance
+        if (diff > total / 2) diff -= total;
+        if (diff < -total / 2) diff += total;
+      }
+
+      accumulatedRotation += diff * stepAngle;
+      currentIndex = targetIndex;
+
+      // Update arm rotation
+      if (arm) {
+        arm.style.transform = "rotate(" + accumulatedRotation + "deg)";
+      }
+
+      // Update progress track
+      if (progress) {
+        var offset = circumference * (1 - (currentIndex + 1) / total);
+        progress.style.strokeDashoffset = offset.toFixed(2);
+      }
+
+      // Pulse ball on landing
+      if (ball) {
+        ball.classList.add("is-landing");
+        setTimeout(function () {
+          ball.classList.remove("is-landing");
+        }, 380);
+      }
+
+      // Update active states on nodes, spokes, proof items, indicator buttons
+      Array.prototype.forEach.call(nodes, function (node, idx) {
+        var active = idx === currentIndex;
+        node.classList.toggle("is-active", active);
+        node.setAttribute("aria-selected", String(active));
+      });
+
+      Array.prototype.forEach.call(spokes, function (spoke, idx) {
+        spoke.classList.toggle("is-active", idx === currentIndex);
+      });
+
+      Array.prototype.forEach.call(proofItems, function (item, idx) {
+        var active = idx === currentIndex;
+        item.classList.toggle("is-active", active);
+      });
+
+      Array.prototype.forEach.call(dotBtns, function (btn, idx) {
+        btn.classList.toggle("is-active", idx === currentIndex);
+      });
+
+      // Animate digits of the newly active proof
+      animateCounter(currentIndex);
+    }
+
+    function restartTimer() {
+      clearTimeout(timer);
+      if (!isPlaying || isHovered || reduce) return;
+      timer = setTimeout(function () {
+        setRole(currentIndex + 1, "next");
+        restartTimer();
+      }, 4500);
+    }
+
+    function updatePlayPauseUI() {
+      if (playIcon) playIcon.hidden = isPlaying;
+      if (pauseIcon) pauseIcon.hidden = !isPlaying;
+      if (playPauseBtn) {
+        playPauseBtn.setAttribute("aria-label", isPlaying ? "Pause animation" : "Play animation");
+      }
+    }
+
+    // Node click handlers (the dots on the circular dial)
+    Array.prototype.forEach.call(nodes, function (node) {
+      var idx = parseInt(node.getAttribute("data-index"), 10);
+      node.addEventListener("click", function () {
+        setRole(idx);
+        restartTimer();
+      });
+      node.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setRole(idx);
+          restartTimer();
+        }
+      });
+    });
+
+    // Indicator dot buttons under the proof card
+    Array.prototype.forEach.call(dotBtns, function (btn) {
+      var idx = parseInt(btn.getAttribute("data-index"), 10);
+      btn.addEventListener("click", function () {
+        setRole(idx);
+        restartTimer();
+      });
+    });
+
+    // Prev / Next buttons
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () {
+        setRole(currentIndex - 1, "prev");
+        restartTimer();
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        setRole(currentIndex + 1, "next");
+        restartTimer();
+      });
+    }
+
+    // Play / Pause toggle button
+    if (playPauseBtn) {
+      playPauseBtn.addEventListener("click", function () {
+        isPlaying = !isPlaying;
+        updatePlayPauseUI();
+        if (isPlaying) {
+          restartTimer();
+        } else {
+          clearTimeout(timer);
+        }
+      });
+    }
+
+    // Pause on hover, resume on leave
+    ringFigure.addEventListener("mouseenter", function () {
+      isHovered = true;
+      clearTimeout(timer);
+    });
+
+    ringFigure.addEventListener("mouseleave", function () {
+      isHovered = false;
+      if (isPlaying) restartTimer();
+    });
+
+    // Keyboard navigation when focused inside ring figure
+    ringFigure.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setRole(currentIndex - 1, "prev");
+        restartTimer();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setRole(currentIndex + 1, "next");
+        restartTimer();
+      }
+    });
+
+    // Mobile touch swipe support
+    var touchStartX = 0;
+    var touchStartY = 0;
+    ringFigure.addEventListener("touchstart", function (e) {
+      if (e.touches && e.touches[0]) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    ringFigure.addEventListener("touchend", function (e) {
+      if (e.changedTouches && e.changedTouches[0]) {
+        var dx = e.changedTouches[0].clientX - touchStartX;
+        var dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx > 0) {
+            setRole(currentIndex - 1, "prev");
+          } else {
+            setRole(currentIndex + 1, "next");
+          }
+          restartTimer();
+        }
+      }
+    }, { passive: true });
+
+    // Enable interactive mode and start
+    ringFigure.classList.add("ring--interactive");
+    setRole(0);
+    updatePlayPauseUI();
+    if (!reduce) restartTimer();
+  })();
 })();

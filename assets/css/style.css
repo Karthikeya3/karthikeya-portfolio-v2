@@ -2363,7 +2363,14 @@
 .ring__arm { position: absolute; inset: 0; transform-origin: 50% 50%; }
 /* The ball rides the dots' radius: build.py puts them at r=42 of 100, so top is 50 - 42. */
 .ring__ball { position: absolute; left: 50%; top: 8%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--bg); }
-.ring__portrait { position: absolute; left: 50%; top: 50%; width: 36%; height: 36%; transform: translate(-50%, -50%); border-radius: 50%; object-fit: cover; object-position: center 18%; border: 4px solid var(--bg); box-shadow: 0 0 0 1px var(--separator), 0 18px 40px -30px var(--label-3); }
+.ring__portrait-wrap { position: absolute; left: 50%; top: 50%; width: 36%; height: 36%; transform: translate(-50%, -50%); border-radius: 50%; }
+.ring__portrait { position: absolute; left: 50%; top: 50%; width: 36%; height: 36%; transform: translate(-50%, -50%); border-radius: 50%; object-fit: cover; object-position: center 18%; border: 4px solid var(--bg); box-shadow: 0 0 0 1px var(--separator), 0 18px 40px -30px var(--label-3); transition: transform .4s ease, box-shadow .4s ease; }
+.ring__portrait-wrap .ring__portrait { position: relative; left: auto; top: auto; width: 100%; height: 100%; transform: none; }
+.ring__portrait-glow { position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid var(--accent); opacity: 0; pointer-events: none; transition: opacity .4s ease, transform .4s ease; }
+.ring-figure:hover .ring__portrait-glow { opacity: .45; transform: scale(1.04); }
+.ring__node { cursor: pointer; outline: none; }
+.ring__node:hover .ring__dot, .ring__node:focus-visible .ring__dot { fill: var(--accent); stroke: var(--accent); stroke-width: .8; transform: scale(1.5); }
+.ring__node.is-active .ring__dot { fill: var(--accent); stroke: var(--accent); transform: scale(1.75); }
 
 /* The counter: one block per role, stacked in the same box and shown in
    turn. The role as an eyebrow, the headline figure big with a few words
@@ -2457,6 +2464,37 @@
   10%, 100% { opacity: 0; }
 }
 
+/* ── Interactive Role Ring Enhancements ───────────────────── */
+.ring--interactive .ring__arm { animation: none !important; transition: transform .65s cubic-bezier(.34, 1.35, .64, 1); will-change: transform; }
+.ring--interactive .ring__progress { animation: none !important; transition: stroke-dashoffset .65s cubic-bezier(.34, 1.35, .64, 1); }
+.ring--interactive .ring__ball { animation: none !important; transition: transform .35s cubic-bezier(.34, 1.5, .64, 1); box-shadow: 0 0 0 3px var(--bg), 0 0 16px -1px var(--accent); }
+.ring--interactive .ring__ball.is-landing { transform: scale(1.4); }
+.ring--interactive .ring__spoke { animation: none !important; transition: stroke .3s ease, stroke-width .3s ease; }
+.ring--interactive .ring__spoke.is-active { stroke: var(--accent); stroke-width: .85; stroke-linecap: round; }
+.ring--interactive .ring__dot { animation: none !important; transition: transform .3s cubic-bezier(.34, 1.4, .64, 1), fill .3s ease, stroke .3s ease; }
+.ring--interactive .ring__pulse { animation: none !important; }
+.ring--interactive .ring__node.is-active .ring__pulse { animation: ring-radar 2s cubic-bezier(.2, .8, .2, 1) infinite !important; }
+@keyframes ring-radar {
+  0% { opacity: .75; transform: scale(1); }
+  50% { opacity: 0; transform: scale(4.4); }
+  100% { opacity: 0; transform: scale(4.4); }
+}
+.ring--interactive .ring__proof > li { animation: none !important; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .28s ease, transform .32s cubic-bezier(.16, 1, .3, 1); }
+.ring--interactive .ring__proof > li.is-active { opacity: 1; transform: translateY(0); pointer-events: auto; z-index: 2; }
+.ring--interactive .ring__proof > li.is-active .ring__chips li { opacity: 1; transform: translateY(0); animation: none !important; transition: opacity .35s ease calc(var(--k) * .05s + .06s), transform .35s cubic-bezier(.16, 1, .3, 1) calc(var(--k) * .05s + .06s); }
+.ring--interactive .ring__proof > li:not(.is-active) .ring__chips li { opacity: 0; transform: translateY(5px); animation: none !important; transition: opacity .15s ease, transform .15s ease; }
+
+/* Role ring controls */
+.ring__controls { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--separator); }
+.ring__nav-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--separator); background: var(--bg-tile); color: var(--label-2); cursor: pointer; padding: 0; transition: all .2s ease; }
+.ring__nav-btn:hover { background: var(--bg); color: var(--label); border-color: var(--accent); transform: scale(1.08); }
+.ring__indicators { display: flex; align-items: center; gap: 5px; flex: 1; justify-content: center; }
+.ring__dot-btn { width: 6px; height: 6px; padding: 0; border-radius: 999px; border: none; background: var(--separator); cursor: pointer; transition: all .3s cubic-bezier(.34, 1.4, .64, 1); }
+.ring__dot-btn:hover { background: var(--label-3); transform: scale(1.3); }
+.ring__dot-btn.is-active { width: 20px; background: var(--accent); }
+.ring__playpause { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--separator); background: var(--bg-tile); color: var(--label-2); cursor: pointer; padding: 0; transition: all .2s ease; margin-left: auto; }
+.ring__playpause:hover { color: var(--label); border-color: var(--label-3); }
+
 /* No motion: the ball goes, the first role stays lit with its figures
    shown, so the counter is never empty. Print gets the same still frame. */
 @media (prefers-reduced-motion: reduce), print {
@@ -2464,6 +2502,7 @@
   .ring__proof > li:first-child { opacity: 1; }
   .ring__dot.ring__first { fill: var(--accent); stroke: var(--accent); transform: scale(1.7); }
   .ring__spoke.ring__first { stroke: var(--accent); stroke-width: .7; }
+  .ring__controls { display: none; }
 }
 
 @media (max-width: 1099px) {
@@ -2475,7 +2514,10 @@
      width underneath. */
   .hero-visual--ring { padding: 0; width: 256px; max-width: 256px; margin: 34px auto 0; }
   .hero-visual--ring::before { font-size: 52px; top: -22px; left: -34px; }
-  .ring__proof { width: calc(100vw - 2 * var(--gutter)); margin-left: calc((256px - (100vw - 2 * var(--gutter))) / 2); margin-top: 18px; min-height: 188px; }
+  .ring__details { width: calc(100vw - 2 * var(--gutter)); margin-left: calc((256px - (100vw - 2 * var(--gutter))) / 2); margin-top: 18px; }
+  .ring__proof { min-height: 188px; }
   .ring__value b { font-size: 42px; }
   .ring__value span { font-size: 13px; }
+  .ring__controls { justify-content: center; gap: 6px; }
+  .ring__indicators { flex: 0 1 auto; }
 }

@@ -446,31 +446,61 @@ def role_ring():
         x, y = 50 + r_ring * c, 50 + r_ring * s
         # the first role's dot and spoke carry a class so the no-motion and
         # print styles can light them without relying on the inline --i
-        first = " ring__first" if i == 0 else ""
-        svg.append(f'<line class="ring__spoke{first}" style="--i:{i}" x1="{50 + r_portrait * c:.2f}" '
+        first = " ring__first is-active" if i == 0 else ""
+        svg.append(f'<line class="ring__spoke{first}" data-index="{i}" style="--i:{i}" x1="{50 + r_portrait * c:.2f}" '
                    f'y1="{50 + r_portrait * s:.2f}" x2="{x:.2f}" y2="{y:.2f}"/>')
-        svg.append(f'<circle class="ring__pulse" style="--i:{i}" cx="{x:.2f}" cy="{y:.2f}" r="1.7"/>')
-        svg.append(f'<circle class="ring__dot{first}" style="--i:{i}" cx="{x:.2f}" cy="{y:.2f}" r="1.7"/>')
+        svg.append(f'<g class="ring__node{first}" data-index="{i}" tabindex="0" role="button" aria-label="{i + 1:02d} / {n}: {html.escape(ROLES[i])}">'
+                   f'<circle class="ring__hit" cx="{x:.2f}" cy="{y:.2f}" r="6.5" fill="transparent"/>'
+                   f'<circle class="ring__pulse" style="--i:{i}" cx="{x:.2f}" cy="{y:.2f}" r="1.7"/>'
+                   f'<circle class="ring__dot{first}" style="--i:{i}" cx="{x:.2f}" cy="{y:.2f}" r="1.7"/>'
+                   f'</g>')
     svg.append("</svg>")
-    portrait = ('<img class="ring__portrait" src="assets/img/karthikeya-portrait-560.jpg" '
+    portrait = ('<div class="ring__portrait-wrap">'
+                '<img class="ring__portrait" src="assets/img/karthikeya-portrait-560.jpg" '
                 'srcset="assets/img/karthikeya-portrait-560.jpg 560w, assets/img/karthikeya-portrait.jpg 860w" '
-                'sizes="150px" width="560" height="700" alt="Karthikeya Gadadhasu" decoding="async">')
+                'sizes="150px" width="560" height="700" alt="Karthikeya Gadadhasu" decoding="async">'
+                '<div class="ring__portrait-glow" aria-hidden="true"></div>'
+                '</div>')
     proof = []
     for i, (role, (figure, counts, chips_)) in enumerate(zip(ROLES, PROOF)):
         chip_items = "".join(f'<li style="--k:{k}">{html.escape(chip)}</li>' for k, chip in enumerate(chips_))
+        active_cls = " is-active" if i == 0 else ""
         proof.append(
-            f'<li style="--i:{i}">'
+            f'<li class="ring__proof-item{active_cls}" data-index="{i}" style="--i:{i}">'
             f'<p class="ring__role"><span class="ring__index">{i + 1:02d} / {n}</span>{html.escape(role)}</p>'
             f'<p class="ring__value"><b>{html.escape(figure)}</b> <span>{html.escape(counts)}</span></p>'
             f'<ul class="ring__chips">{chip_items}</ul>'
             '</li>')
-    return ('<figure class="ring-figure"><div class="ring" role="img" '
+    indicators = "".join(
+        f'<button type="button" class="ring__dot-btn{" is-active" if i == 0 else ""}" '
+        f'data-index="{i}" aria-label="Role {i+1}: {html.escape(ROLES[i])}"></button>'
+        for i in range(n)
+    )
+    controls = (
+        '<div class="ring__controls" aria-label="Role controls">'
+        '<button type="button" class="ring__nav-btn ring__nav-btn--prev" aria-label="Previous role">'
+        '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>'
+        '</button>'
+        f'<div class="ring__indicators">{indicators}</div>'
+        '<button type="button" class="ring__nav-btn ring__nav-btn--next" aria-label="Next role">'
+        '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>'
+        '</button>'
+        '<button type="button" class="ring__playpause" aria-label="Pause animation" title="Pause / Play">'
+        '<span class="ring__pause-icon"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="5" width="3.5" height="14" rx="1"/><rect x="14.5" y="5" width="3.5" height="14" rx="1"/></svg></span>'
+        '<span class="ring__play-icon" hidden><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg></span>'
+        '</button>'
+        '</div>'
+    )
+    return ('<figure class="ring-figure" data-ring-figure><div class="ring" role="img" '
             'aria-label="Ten roles around one person: ' + ", ".join(ROLES) + '">'
             + "".join(svg)
             + '<div class="ring__arm" aria-hidden="true"><span class="ring__ball"></span></div>'
             + portrait
-            + '</div><ol class="ring__proof" aria-label="What each role produced">'
-            + "".join(proof) + '</ol></figure>')
+            + '</div><div class="ring__details">'
+            + '<ol class="ring__proof" aria-label="What each role produced">'
+            + "".join(proof) + '</ol>'
+            + controls
+            + '</div></figure>')
 
 
 PLATES = [
