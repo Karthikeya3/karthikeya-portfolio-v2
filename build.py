@@ -18,7 +18,7 @@ import pathlib, html, hashlib, re, json
 # need an absolute address. Leave it empty and those tags are omitted
 # rather than emitted wrong; the build prints a reminder.
 #   e.g. SITE = "https://karthikeya.co"
-SITE = ""
+SITE = "https://karthikeya-portfolio-v2.vercel.app"
 # ─────────────────────────────────────────────────────────────────────
 
 OUT = pathlib.Path(__file__).parent
@@ -129,11 +129,11 @@ def head(title, desc, depth=0, path=""):
 <title>{esc_title}</title>
 <meta name="description" content="{esc_desc}">
 <meta name="author" content="Karthikeya Gadadhasu">
-<meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1C201D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0A0C" media="(prefers-color-scheme: dark)">
 {chr(10).join(share)}
 <link rel="stylesheet" href="{up}assets/css/style.css?v={ASSET_VERSION}">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c34d28'/><text x='50' y='71' font-size='58' font-family='-apple-system,SF Pro Display,system-ui,sans-serif' font-weight='600' fill='%23fff' text-anchor='middle'>K</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230A0A0C'/><text x='50' y='71' font-size='58' font-family='-apple-system,SF Pro Display,system-ui,sans-serif' font-weight='600' fill='%23fff' text-anchor='middle'>K</text></svg>">
 <link rel="apple-touch-icon" href="{up}assets/img/apple-touch-icon.png">
 <link rel="manifest" href="{up}site.webmanifest">
 {structured}</head>
@@ -792,7 +792,7 @@ def build_home():
 
 # ═══════════════════════════ WORK ════════════════════════════
 ENGAGEMENTS = [
-  dict(slug="oramas", name="Oramas", mark="OR", tint="#0071E3",
+  dict(slug="oramas", name="Oramas", mark="OR", tint=None,
        sector="Tech and marketing agency", when="2024 — Present",
        href="work/oramas.html",
        tile="The agency I joined as its first employee. It's a 25+ person team now.",
@@ -800,7 +800,7 @@ ENGAGEMENTS = [
             "pitching early on, wrote the delivery process, and helped with the hiring.",
        out=[("25+", "Person team"), ("₹10L+", "MRR, from zero"),
             ("100+", "Pitches made"), ("20+", "Client accounts")]),
-  dict(slug="hilo-design", name="Hilo Design", mark="HD", tint="#C9852F",
+  dict(slug="hilo-design", name="Hilo Design", mark="HD", tint=None,
        sector="Premium menswear, made to order", when="July 2024 — Present",
        href="work/hilo-design.html",
        tile="Where I started, as a product intern. I wrote the PRDs for the system it runs "
@@ -810,7 +810,7 @@ ENGAGEMENTS = [
             "the sale calendar.",
        out=[("23", "Modules, PRDs by me"), ("₹1.05 Cr", "Media run"),
             ("~₹7 Cr", "Brand revenue, two years"), ("19,405", "Orders on the platform")]),
-  dict(slug="smile-guard", name="Smile Guard", mark="SG", tint="#2BA89A",
+  dict(slug="smile-guard", name="Smile Guard", mark="SG", tint=None,
        sector="AI dental platform", when="Nov 2025 — Mar 2026",
        href="work/smile-guard.html",
        tile="An AI platform that reads a scan of your teeth and puts a doctor on the other "
@@ -819,7 +819,7 @@ ENGAGEMENTS = [
             "a doctor on the other end of it. Three surfaces, one patient, one small team.",
        out=[("3", "Surfaces scoped"), ("1", "Pricing model reworked"),
             ("E2E", "Patient journey mapped")]),
-  dict(slug="nilah-collective", name="Nilah Collective", mark="NC", tint="#8E6BD0",
+  dict(slug="nilah-collective", name="Nilah Collective", mark="NC", tint=None,
        sector="Custom gifting, business to business", when="2024 — 2025",
        href="work/nilah-collective.html",
        tile="A gifting brand that looks direct-to-consumer and earns business-to-business, on "
@@ -1674,7 +1674,7 @@ def webmanifest():
     return json.dumps({
         "name": "Karthikeya Gadadhasu", "short_name": "Karthikeya",
         "start_url": "/", "display": "standalone",
-        "background_color": "#F5F3EE", "theme_color": "#F5F3EE",
+        "background_color": "#FFFFFF", "theme_color": "#0A0A0C",
         "icons": [{"src": "/assets/img/apple-touch-icon.png",
                    "sizes": "180x180", "type": "image/png"}],
     }, indent=2)
