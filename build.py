@@ -673,7 +673,7 @@ def build_contribution_directory():
 # ═══════════════════════════ HOME ════════════════════════════
 def build_home():
     p = [head("Karthikeya Gadadhasu — Founder's Office & Operations",
-              "Two years of experience helping early-stage businesses bridge the gap between software workflows, team coordination, and customer acquisition.",
+              "Two years driving early-stage growth, managing and aligning on-the-ground teams, and shaping products from 0 to 1 alongside founders.",
               path="index.html")]
     p.append(nav(current="index.html"))
     p.append('<main id="main" class="home-page flow-home">')
@@ -683,7 +683,7 @@ def build_home():
   <div class="hero-copy">
     <p class="eyebrow">Founder’s Office · Product & Operations</p>
     <h1 class="headline-xl">Product, growth,<br>and operations<br><em>alongside founders.</em></h1>
-    <p class="intro dim measure-lg">Two years of experience helping early-stage businesses bridge the gap between software workflows, team coordination, and customer acquisition.</p>
+    <p class="intro dim measure-lg">Two years driving early-stage growth, managing and aligning on-the-ground teams, and shaping products from 0 to 1 alongside founders.</p>
     <div class="actions">
       <a class="btn" href="work.html">See the work <span aria-hidden="true">↗</span></a>
       <a class="link" href="contact.html">Get in touch</a>
