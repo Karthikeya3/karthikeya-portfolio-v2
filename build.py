@@ -569,6 +569,29 @@ def inline_story_photo(stem, w, h, alt, caption, sizes):
             + f'</a><figcaption>{html.escape(caption)}</figcaption></figure>')
 
 
+def build_brand_marquee(depth=0):
+    up = "../" * depth
+    featured_marquee_brands = [
+        "Hilo Design", "Oramas", "Raghukula", "Smile Guard", "Nilah Collective",
+        "Chitralayam Studios", "Zoh Aesthetic Clinic", "Athidhi Restaurant (USA)",
+        "Pink Pepper", "Royal Dental", "Whisky Samba", "Etniko", "My Lil One",
+        "N Salon", "Nailashes", "Gamology", "Lesinio — The Learning Tree"
+    ]
+    items = []
+    for name in featured_marquee_brands:
+        filename = BRAND_LOGOS.get(name)
+        if filename:
+            img_path = f"{up}assets/img/brands/{filename}"
+            items.append(f'<div class="marquee-item" title="{html.escape(name)}"><img src="{img_path}" alt="{html.escape(name)}" loading="lazy" decoding="async"></div>')
+    
+    group_html = "".join(items)
+    return (f'<section class="home-marquee" aria-label="Brands worked with">'
+            f'<div class="marquee-track">'
+            f'<div class="marquee-group">{group_html}</div>'
+            f'<div class="marquee-group" aria-hidden="true">{group_html}</div>'
+            f'</div></section>')
+
+
 def build_agency_story():
     stages = [
         ("Win the work", "Business development", "From a conversation to a clear scope.",
@@ -675,39 +698,14 @@ def build_home():
   </div>
 </section>""")
 
-    # 2. A compact introduction to the four parts of the work.
-    strength_icons = [
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m8 10V4m8 16v-7M2 20h20"/><path d="m3 7 6-4 6 6 6-4"/></svg>',
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M14 6h4v4M6 14v4h4M10 6h4m4 4v4M6 10v4m4 4h4"/></svg>',
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-10M15 5h6v6"/><path d="M3 21h18"/></svg>',
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m3 9v-2a6 6 0 0 0-2-4.5"/></svg>',
-    ]
-    strengths = [
-        ("Founder alignment & BD", "Pitched founders daily across retail, healthcare and D2C brands.", "100+ pitches at Oramas"),
-        ("Custom tailoring workflows", "Mapped custom tailoring into PRDs in Notion and Figma for a custom web app.", "23-module CRM"),
-        ("Growth & sales alignment", "Ran Meta and Google ads tied directly to tele-calling appointment shows.", "₹1.05 Cr media run"),
-        ("Agile delivery & operations", "Replaced messy spreadsheets with a structured Trello Scrum/Kanban workflow.", "Scaled team to 25+"),
-    ]
-    p.append('<section class="section home-strengths" id="strengths" aria-labelledby="strengths-title">'
-             '<div class="wrap--wide"><div class="section-top"><div>'
-             '<p class="section-label">01 / What I do</p>'
-             '<h2 class="headline-sm" id="strengths-title">Four kinds of work, two years in.</h2>'
-             '</div><figure class="media-intro-photo">'
-             '<a href="assets/img/karthikeya-media.jpg" target="_blank" rel="noopener" aria-label="Open full photo of Karthikeya speaking to the media">'
-             '<picture><source type="image/webp" srcset="assets/img/karthikeya-media-400.webp 400w, assets/img/karthikeya-media.webp 727w" sizes="180px">'
-             '<img src="assets/img/karthikeya-media-400.jpg" width="727" height="1280" alt="Karthikeya speaking to reporters holding microphones" loading="lazy" decoding="async"></picture></a>'
-             '<figcaption>Speaking to the media.</figcaption></figure></div><div class="strength-grid">')
-    for icon, (title, body, metric) in zip(strength_icons, strengths):
-        p.append(f'<article class="strength-item"><span class="strength-icon" aria-hidden="true">{icon}</span>'
-                 f'<h3>{html.escape(title)}</h3><p>{html.escape(body)}</p>'
-                 f'<span class="strength-metric">{html.escape(metric)}</span></article>')
-    p.append('</div></div></section>')
+    # 2. Scrolling marquee of brands worked with.
+    p.append(build_brand_marquee())
 
-    # 3. Scroll-enhanced journey; every milestone remains readable without JS.
+    # 3. My Journey — milestones told honestly and compactly.
     p.append(f"""<section class="section home-journey flow-journey" id="journey" aria-labelledby="journey-title">
   <div class="wrap--wide">
     <div class="section-top"><div>
-      <p class="section-label">02 / My journey</p>
+      <p class="section-label">01 / My journey</p>
       <h2 class="headline-sm" id="journey-title">College, an internship that turned<br>into a job, and an agency three months later.</h2>
     </div><p class="body dim measure">Four steps so far. The second and third are still running.</p></div>
     <div class="journey-track" data-journey>
@@ -757,7 +755,37 @@ def build_home():
   </div>
 </section>""")
 
+    # 4. Work and Growth Angles showcases.
+    strength_icons = [
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m8 10V4m8 16v-7M2 20h20"/><path d="m3 7 6-4 6 6 6-4"/></svg>',
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M14 6h4v4M6 14v4h4M10 6h4m4 4v4M6 10v4m4 4h4"/></svg>',
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-10M15 5h6v6"/><path d="M3 21h18"/></svg>',
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m3 9v-2a6 6 0 0 0-2-4.5"/></svg>',
+    ]
+    strengths = [
+        ("Founder alignment & BD", "Pitched founders daily across retail, healthcare and D2C brands.", "100+ pitches at Oramas"),
+        ("Custom tailoring workflows", "Mapped custom tailoring into PRDs in Notion and Figma for a custom web app.", "23-module CRM"),
+        ("Growth & sales alignment", "Ran Meta and Google ads tied directly to tele-calling appointment shows.", "₹1.05 Cr media run"),
+        ("Agile delivery & operations", "Replaced messy spreadsheets with a structured Trello Scrum/Kanban workflow.", "Scaled team to 25+"),
+    ]
+    p.append('<section class="section home-strengths" id="strengths" aria-labelledby="strengths-title">'
+             '<div class="wrap--wide"><div class="section-top"><div>'
+             '<p class="section-label">02 / What I do</p>'
+             '<h2 class="headline-sm" id="strengths-title">Four kinds of work, two years in.</h2>'
+             '</div><figure class="media-intro-photo">'
+             '<a href="assets/img/karthikeya-media.jpg" target="_blank" rel="noopener" aria-label="Open full photo of Karthikeya speaking to the media">'
+             '<picture><source type="image/webp" srcset="assets/img/karthikeya-media-400.webp 400w, assets/img/karthikeya-media.webp 727w" sizes="180px">'
+             '<img src="assets/img/karthikeya-media-400.jpg" width="727" height="1280" alt="Karthikeya speaking to reporters holding microphones" loading="lazy" decoding="async"></picture></a>'
+             '<figcaption>Speaking to the media.</figcaption></figure></div><div class="strength-grid">')
+    for icon, (title, body, metric) in zip(strength_icons, strengths):
+        p.append(f'<article class="strength-item"><span class="strength-icon" aria-hidden="true">{icon}</span>'
+                 f'<h3>{html.escape(title)}</h3><p>{html.escape(body)}</p>'
+                 f'<span class="strength-metric">{html.escape(metric)}</span></article>')
+    p.append('</div></div></section>')
+
     p.append(build_agency_story())
+
+    # 5. Each brand what I worked with — the contribution directory.
     p.append(build_contribution_directory())
 
     # 6. An explicit end to the story, with real contact details.

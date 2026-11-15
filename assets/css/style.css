@@ -2495,6 +2495,79 @@
 .ring__playpause { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--separator); background: var(--bg-tile); color: var(--label-2); cursor: pointer; padding: 0; transition: all .2s ease; margin-left: auto; }
 .ring__playpause:hover { color: var(--label); border-color: var(--label-3); }
 
+/* ── Brand Scrolling Marquee ───────────────────────────────── */
+.home-marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 20px 0;
+  border-top: 1px solid var(--separator);
+  border-bottom: 1px solid var(--separator);
+  background: color-mix(in srgb, var(--bg-alt) 60%, var(--bg));
+  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 45s linear infinite;
+  will-change: transform;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+.marquee-group {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 3.2vw, 44px);
+  padding-right: clamp(24px, 3.2vw, 44px);
+  flex-shrink: 0;
+}
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid color-mix(in srgb, var(--separator) 80%, transparent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  opacity: .9;
+  transition: opacity .2s ease, transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  flex: none;
+}
+.marquee-item:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+  border-color: var(--accent, #0071E3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.marquee-item img {
+  height: 24px;
+  max-width: 110px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+:root[data-theme="dark"] .marquee-item {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .marquee-item {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+}
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; overflow-x: auto; max-width: 100%; }
+}
+
 /* No motion: the ball goes, the first role stays lit with its figures
    shown, so the counter is never empty. Print gets the same still frame. */
 @media (prefers-reduced-motion: reduce), print {
