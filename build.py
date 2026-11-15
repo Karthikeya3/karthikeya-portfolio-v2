@@ -650,8 +650,7 @@ def build_contribution_directory():
 # ═══════════════════════════ HOME ════════════════════════════
 def build_home():
     p = [head("Karthikeya Gadadhasu — Founder's Office & Operations",
-              "Founder's Office, product and operations. Two years at Hilo Design and Oramas, starting "
-              "as an intern, and the brands I worked with along the way.",
+              "Two years of experience helping early-stage businesses bridge the gap between software workflows, team coordination, and customer acquisition.",
               path="index.html")]
     p.append(nav(current="index.html"))
     p.append('<main id="main" class="home-page flow-home">')
@@ -660,8 +659,8 @@ def build_home():
     p.append(f"""<section class="hero home-hero wrap--wide">
   <div class="hero-copy">
     <p class="eyebrow">Founder’s Office · Product & Operations</p>
-    <h1 class="headline-xl">From custom tailoring workflows<br>to the first hire<br><em>building an agency.</em></h1>
-    <p class="intro dim measure-lg">Two years operating directly alongside founders. Mapped custom tailoring into an internal CRM at Hilo Design, then joined as the first hire to scale Oramas to 25+ people.</p>
+    <h1 class="headline-xl">Product, growth,<br>and operations<br><em>alongside founders.</em></h1>
+    <p class="intro dim measure-lg">Two years of experience helping early-stage businesses bridge the gap between software workflows, team coordination, and customer acquisition.</p>
     <div class="actions">
       <a class="btn" href="work.html">See the work <span aria-hidden="true">↗</span></a>
       <a class="link" href="contact.html">Get in touch</a>
