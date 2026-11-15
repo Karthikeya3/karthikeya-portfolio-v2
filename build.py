@@ -377,7 +377,7 @@ assert len(MODULES_23) == 23, len(MODULES_23)
 SPINE = [
  ("Lead", "Captured once, from any channel, with the source attached."),
  ("Order", "Confirmed intent becomes a record the floor can act on."),
- ("Production", "Shop-floor stages, visible without anyone chasing a status."),
+ ("Production", "Custom tailoring stages, visible without anyone chasing a status."),
  ("Catalogue", "One truth for SKUs, variants and imagery."),
  ("Customer", "The history that makes the next sale cheaper than the first."),
  ("Fulfilment", "Dispatch closes the loop and writes back to the record."),
@@ -389,33 +389,28 @@ ROLES = ["Product management", "Performance marketing", "Business development",
 
 # One proof block per role, shown under the ring while the ball rests on
 # that role. Same order as ROLES. Each entry is (headline figure, what it
-# counts, up to three short stat chips). There is deliberately no sentence:
-# the figure counts up when the ball lands and the chips pop in after it,
-# so the numbers do the talking. Every number here is already published
-# elsewhere on the site — the case studies, the résumé, the verified
-# volumes — so when one changes there, change it here too. Keep labels
-# to a few words and chips under about 24 characters.
+# counts, up to three short stat chips).
 PROOF = [
  ("23", "modules, PRDs by me",
-  ["38 people use it daily", "19,405 orders", "32,233 customers"]),
+  ["Custom tailoring CRM", "19,405 orders", "Mapped tailoring stages"]),
  ("₹1.05 Cr", "of media, run by me",
-  ["203.8M impressions", "2.23M clicks", "₹4.71 a click"]),
+  ["203.8M impressions", "2.23M clicks", "Tied to calling team"]),
  ("100+", "pitches at Oramas",
-  ["20+ client brands", "₹10L+ MRR, from zero", "stayed on through delivery"]),
+  ["20+ client brands", "₹10L+ MRR, from zero", "Pitched founders daily"]),
  (str(len(BRANDS) + 4), "brands worked with",
-  ["20+ client accounts", "key accounts I brought in", "scope, timelines, relationship"]),
+  ["20+ client accounts", "Direct founder pitching", "Scope, timelines, delivery"]),
  ("20+", "client projects",
-  ["3 surfaces sequenced", "23 modules, PRD to live", "first brief to handover"]),
+  ["Smile Guard AI dental", "Nilah B2B gifting", "User journey wireframes"]),
  ("25+", "person team, from three",
-  ["100+ interviews", "tele-calling team hired", "lead-quality process written"]),
- ("38", "people in the system daily",
-  ["SOPs and tracking, Oramas", "27,684 line items", "client reporting in place"]),
+  ["100+ interviews", "Tele-calling team hired", "Lead process written"]),
+ ("Agile", "Scrum / Kanban delivery",
+  ["Replaced messy Excel", "Trello board sprints", "20+ client accounts"]),
  ("10M+", "organic views",
   ["Wedding Mela, 5 grooms", "12+ sale campaigns", "3 catalogue shoots"]),
  ("~₹7 Cr", "brand revenue, two years",
-  ["10+ storefront rebuilds", "Nilah's store, end to end", "site books, store sells"]),
- ("₹1 Cr+", "from ₹3L of ads",
-  ["Nilah: B2B, not gift-shoppers", "Smile Guard pricing reworked", "growth strategy, Nilah"]),
+  ["Raghukula sub-brand GTM", "10+ storefront rebuilds", "Ad leads to studio sales"]),
+ ("0 → 1", "Raghukula sub-brand",
+  ["Pure silk menswear", "Spotted customer demand", "Full GTM strategy"]),
 ]
 assert len(PROOF) == len(ROLES), (len(PROOF), len(ROLES))
 
@@ -577,17 +572,17 @@ def inline_story_photo(stem, w, h, alt, caption, sizes):
 def build_agency_story():
     stages = [
         ("Win the work", "Business development", "From a conversation to a clear scope.",
-         "I pitched, wrote scopes and looked after the client relationship. When a pitch converted, I stayed on the account as the work moved into delivery.",
-         ["Understand the brief", "Write the scope", "Stay on it through delivery"],
+         "I pitched founders daily across retail, D2C and healthcare, wrote scopes and looked after the client relationship.",
+         ["Understand the brief", "Direct founder pitch", "Stay on it through delivery"],
          ["Pitch", "Scope", "Client"], "100+", "Pitches made"),
-        ("Organize delivery", "Delivery systems", "Make the work repeatable.",
-         "When delivery depended on people remembering things, I wrote the SOPs, set up the tracking and the client reports, so the team had one way of working.",
-         ["Write down the process", "Track the work", "Report back to clients"],
-         ["SOPs", "Tracking", "Reporting"], "20+", "Client accounts"),
-        ("Build the team", "Hiring and operations", "Hire for the work we had written down.",
-         "I helped with hiring as the team grew to 25+ people including freelancers, and made sure new people had a written process to follow.",
-         ["Work out what capacity we needed", "Help hire for it", "Hand work over with a process"],
-         ["Hiring", "Systems", "Handover"], "25+", "People, including freelancers"),
+        ("Organize delivery", "Agile systems", "Make delivery repeatable.",
+         "Replaced initial messy spreadsheets with a structured Trello Scrum/Kanban board, managing sprints across 20+ client accounts.",
+         ["Trello Scrum/Kanban", "Sprint tracking", "Client reporting"],
+         ["Kanban", "Sprints", "Reporting"], "20+", "Client accounts"),
+        ("Build the team", "Hiring and operations", "Scale team operations.",
+         "Helped hire and coordinate 25+ designers, video editors and BD executives, keeping daily deliverables on track.",
+         ["Work out capacity", "Coordinate deliverables", "Daily team sync"],
+         ["Hiring", "Operations", "Handover"], "25+", "People on the team"),
     ]
     out = [f"""<section class="section oramas-build agency-story" id="oramas" aria-labelledby="oramas-title">
 <div class="wrap--wide">
@@ -654,8 +649,8 @@ def build_contribution_directory():
 
 # ═══════════════════════════ HOME ════════════════════════════
 def build_home():
-    p = [head("Karthikeya Gadadhasu — product and growth",
-              "Product, growth and operations. Two years at Hilo Design and Oramas, starting "
+    p = [head("Karthikeya Gadadhasu — Founder's Office & Operations",
+              "Founder's Office, product and operations. Two years at Hilo Design and Oramas, starting "
               "as an intern, and the brands I worked with along the way.",
               path="index.html")]
     p.append(nav(current="index.html"))
@@ -664,10 +659,9 @@ def build_home():
     # 1. Hero — the existing editorial design stays intact.
     p.append(f"""<section class="hero home-hero wrap--wide">
   <div class="hero-copy">
-    <p class="eyebrow">Product · Growth · Operations</p>
-    <h1 class="headline-xl">I end up with<br>the work<br><em>nobody owns yet.</em></h1>
-    <p class="intro dim measure-lg">Product, growth and operations at a menswear brand and the
-      agency that grew next to it. Two years so far, starting as an intern.</p>
+    <p class="eyebrow">Founder’s Office · Product & Operations</p>
+    <h1 class="headline-xl">From custom tailoring workflows<br>to the first hire<br><em>building an agency.</em></h1>
+    <p class="intro dim measure-lg">Two years operating directly alongside founders. Mapped custom tailoring into an internal CRM at Hilo Design, then joined as the first hire to scale Oramas to 25+ people.</p>
     <div class="actions">
       <a class="btn" href="work.html">See the work <span aria-hidden="true">↗</span></a>
       <a class="link" href="contact.html">Get in touch</a>
@@ -677,7 +671,7 @@ def build_home():
     {role_ring()}
   </div>
   <div class="hero-bottom">
-    <p class="availability"><span aria-hidden="true"></span>Open to work · Hyderabad or remote</p>
+    <p class="availability"><span aria-hidden="true"></span>Open to Founder's Office & Operations roles · Hyderabad or remote</p>
     <p class="hero-disciplines">Hilo Design and Oramas, Hyderabad, since July 2024.</p>
   </div>
 </section>""")
@@ -690,10 +684,10 @@ def build_home():
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m3 9v-2a6 6 0 0 0-2-4.5"/></svg>',
     ]
     strengths = [
-        ("Understanding the business", "Start from how the business actually makes money, then write the plan.", "100+ pitches at Oramas"),
-        ("Product delivery", "Map the flows, write the PRDs, then stay through the build, the testing and the rollout.", "PRDs for 23 modules"),
-        ("Running growth", "Campaigns, lead quality, the storefront, and the tele-calling team that turns enquiries into appointments.", "₹1.05 Cr of media run"),
-        ("Hiring and process", "SOPs, tracking and the hiring that lets a small team take on more work.", "Helped hire to 25+"),
+        ("Founder alignment & BD", "Pitched founders daily across retail, healthcare and D2C brands.", "100+ pitches at Oramas"),
+        ("Custom tailoring workflows", "Mapped custom tailoring into PRDs in Notion and Figma for a custom web app.", "23-module CRM"),
+        ("Growth & sales alignment", "Ran Meta and Google ads tied directly to tele-calling appointment shows.", "₹1.05 Cr media run"),
+        ("Agile delivery & operations", "Replaced messy spreadsheets with a structured Trello Scrum/Kanban workflow.", "Scaled team to 25+"),
     ]
     p.append('<section class="section home-strengths" id="strengths" aria-labelledby="strengths-title">'
              '<div class="wrap--wide"><div class="section-top"><div>'
@@ -739,25 +733,24 @@ def build_home():
         <span class="journey-marker" aria-hidden="true">{JOURNEY_ICON["garment"]}<i>02</i></span>
         <p class="journey-date">July 2024 / Hilo Design</p>
         <div class="journey-body"><h3>Product intern<br>at Hilo Design.</h3>
-          <p>I joined straight out of college. The first three months were order management and fulfilment for a make-to-order menswear brand that ran on WhatsApp, paper and memory.</p>
-          <p>After that it turned into product work: mapping how an order moved through the business, writing the PRDs, working with the designer and the developer, testing, and rolling things out to the floor.</p>
+          <p>Joined as a product intern straight out of college. Mapped the messy custom tailoring chain (measurements, fabrics, cutting, tailoring stages, trials, delivery) into clear PRDs in Notion and Figma.</p>
+          <p>Trained the team in person to adopt the custom web app, aligned ad campaigns with the tele-calling team, and launched the Raghukula sub-brand for traditional Pattu menswear.</p>
         </div>
       </article>
       <article class="journey-step journey-step--oramas" data-journey-step data-side="right">
         <span class="journey-marker" aria-hidden="true">{JOURNEY_ICON["flag"]}<i>03</i></span>
         <p class="journey-date">Late 2024 / Oramas</p>
         <div class="journey-body"><h3>Oramas starts. I’m the first hire.</h3>
-          <p>About three months after I joined, one of Hilo Design’s founders started Oramas, a content and performance agency. I was its first employee, which meant doing whatever it needed that month, while keeping the Hilo work going.</p>
+          <p>The trust built at Hilo Design led the founder and me to start Oramas. As the first employee, I handled early operations and marketing, then shifted into pitching founders daily.</p>
           <a class="link" href="#oramas">How I helped build it <span aria-hidden="true">↓</span></a>
         </div>
       </article>
       <article class="journey-step" data-journey-step data-side="left">
         <span class="journey-marker" aria-hidden="true">{JOURNEY_ICON["layers"]}<i>04</i></span>
         <p class="journey-date">2025 — 2026 / Hilo and Oramas</p>
-        <div class="journey-body"><h3>Both jobs, at the same time.</h3>
-          <p>The platform went live and became what the brand runs on. I rolled it out in person to a floor that had never used software; today 38 people use it daily and it holds 19,405 orders and 32,233 customer records. I also look after the storefront and the ad account, which has run about ₹1 crore of media.</p>
-          <p>At Oramas the team grew to 25+ and the client list passed twenty brands at ₹10L+ a month. Two of those clients, Smile Guard and Nilah Collective, became projects I worked on directly.</p>
-          <p>The pattern so far: pick up the part nobody is doing, get it working, write down how, and hand it over.</p>
+        <div class="journey-body"><h3>Scale & Delivery.</h3>
+          <p>The Hilo custom platform runs the business daily across thousands of orders. At Oramas, scaled the team from day zero to 25+ people and twenty client brands, replacing spreadsheets with an agile Trello Kanban/Scrum delivery engine.</p>
+          <p>Also led client product consulting on Smile Guard (AI dental triage user flows) and Nilah Collective (B2B gifting growth).</p>
           <a class="link" href="work.html">See the work <span aria-hidden="true">↗</span></a>
         </div>
       </article>
@@ -1564,7 +1557,7 @@ def build_resume():
     p.append('<main id="main" class="resume-page"><div class="section wrap"><div class="cv">')
     p.append(f"""<header style="padding-bottom:clamp(26px,3.4vw,38px)">
   <h1 class="headline">Karthikeya Gadadhasu</h1>
-  <p class="intro dim" style="margin-top:12px">Product and systems, growth, operations.</p>
+  <p class="intro dim" style="margin-top:12px">Founder’s Office · Product and Operations</p>
   <div class="cv__head">
     <span>Hyderabad, India</span>
     <a href="tel:{PHONE_HREF}">{PHONE}</a>
@@ -1574,11 +1567,7 @@ def build_resume():
 </header>""")
 
     p.append("""<section><h2>Profile</h2>
-<p class="body dim">Two years in product, growth and operations, starting as an intern. At Hilo
-Design I wrote the PRDs for the 23-module platform the brand now runs on, and I run its
-storefront and ad account. At Oramas, the agency one of Hilo's founders started three months
-after I joined, I was the first employee and worked on pitching, the delivery process and
-hiring as it grew to 25+ people and 20+ client brands.</p></section>""")
+<p class="body dim">Two years in Founder’s Office, product and operations, working directly alongside founders. At Hilo Design, mapped the complex custom tailoring chain into PRDs for an integrated custom CRM. At Oramas, was the first employee, pitching founders daily and establishing an agile Scrum/Kanban delivery workflow as the team grew to 25+ people and 20+ client brands.</p></section>""")
 
     p.append('<section><h2>Core competencies</h2><div class="skills">' + "".join(
         f"<div><h3>{html.escape(k)}</h3><p>{html.escape(v)}</p></div>" for k, v in SKILLS)
@@ -1608,7 +1597,7 @@ hiring as it grew to 25+ people and 20+ client brands.</p></section>""")
     <ul>
       <li>Joined as a product intern straight out of college; the first three months were order management and fulfilment for a business running on WhatsApp, paper and memory.</li>
       <li>Wrote the requirements for a 23-module internal platform spanning lead, order, production, catalogue, customer and fulfilment management, plus tasks, SOPs and approvals. It is now the brand's live operating system, used daily by 38 people and carrying 19,405 orders, 32,233 customer records and 11,913 leads.</li>
-      <li>Coordinated between the founder, the designer, the developer and the shop floor, and rolled the platform out in person to staff with no prior software experience.</li>
+      <li>Coordinated between the founder, designer, developer, and tailoring staff, and rolled the platform out in person to staff with no prior software experience.</li>
       <li>Set up an internal CRM so lead and customer data stopped living in spreadsheets.</li>
       <li>Run the Shopify storefront: content, conversion, design and development. Rebuilt more than ten times in two years as the positioning moved.</li>
       <li>Run the ad account: ₹1.05 crore of media across Meta and Google over two years, 203.8M impressions and 2.23M clicks. The brand did roughly ₹7 Cr of revenue over those two financial years (about ₹3 Cr in FY2024 and ₹4 Cr in FY2025), most of it closing in store through stylists.</li>
