@@ -676,139 +676,267 @@ def build_home():
               "Two years driving early-stage growth, managing and aligning on-the-ground teams, and shaping products from 0 to 1 alongside founders.",
               path="index.html")]
     p.append(nav(current="index.html"))
-    p.append('<main id="main" class="home-page flow-home">')
+    p.append('<main id="main" class="home-page">')
 
-    # 1. Hero — the existing editorial design stays intact.
-    p.append(f"""<section class="hero home-hero wrap--wide">
-  <div class="hero-copy">
-    <p class="eyebrow">Founder’s Office · Product & Operations</p>
-    <h1 class="headline-xl">Product, growth,<br>and operations<br><em>alongside founders.</em></h1>
-    <p class="intro dim measure-lg">Two years driving early-stage growth, managing and aligning on-the-ground teams, and shaping products from 0 to 1 alongside founders.</p>
-    <div class="actions">
-      <a class="btn" href="work.html">See the work <span aria-hidden="true">↗</span></a>
+    # ── SECTION 1: HERO v2 ──
+    p.append(f"""<section class="hero-v2" aria-label="Introduction">
+  <div class="hero-v2__copy">
+    <div class="avail-pill" aria-label="Currently available">
+      <span class="avail-dot" aria-hidden="true"></span>
+      Open to Founder's Office roles
+    </div>
+    <h1 class="hero-v2__h1">Product, growth,<br>and operations<br><em>alongside founders.</em></h1>
+    <p class="hero-v2__sub">Two years building systems, running growth, and helping founders move fast — at Hilo Design and Oramas, Hyderabad.</p>
+    <div class="hero-v2__actions">
+      <a class="btn" href="work.html">See the work <span aria-hidden="true">&#8599;</span></a>
       <a class="link" href="contact.html">Get in touch</a>
     </div>
+    <div class="hero-v2__meta" aria-label="Key numbers">
+      <div class="hero-v2__meta-item"><b>24+</b><span>Brands worked with</span></div>
+      <div class="hero-v2__meta-item"><b>&#8377;1.05 Cr</b><span>Media managed</span></div>
+      <div class="hero-v2__meta-item"><b>25+</b><span>Person team built</span></div>
+      <div class="hero-v2__meta-item"><b>2 yrs</b><span>In the field</span></div>
+    </div>
   </div>
-  <div class="hero-visual hero-visual--ring">
+  <div class="hero-v2__visual">
     {role_ring()}
-  </div>
-  <div class="hero-bottom">
-    <p class="availability"><span aria-hidden="true"></span>Open to Founder's Office & Operations roles · Hyderabad or remote</p>
-    <p class="hero-disciplines">Hilo Design and Oramas, Hyderabad, since July 2024.</p>
   </div>
 </section>""")
 
-    # 2. Scrolling marquee of brands worked with.
+    # ── SECTION 2: MARQUEE ──
     p.append(build_brand_marquee())
 
-    # 3. My Journey — milestones told honestly and compactly.
-    p.append(f"""<section class="section home-journey flow-journey" id="journey" aria-labelledby="journey-title">
-  <div class="wrap--wide">
-    <div class="section-top"><div>
-      <p class="section-label">01 / My journey</p>
-      <h2 class="headline-sm" id="journey-title">College, an internship that turned<br>into a job, and an agency three months later.</h2>
-    </div><p class="body dim measure">Four steps so far. The second and third are still running.</p></div>
-    <div class="journey-track" data-journey>
-      <div class="journey-line" aria-hidden="true"><span class="journey-progress" data-journey-progress></span></div>
-      <article class="journey-step" data-journey-step data-side="right">
-        <span class="journey-marker" aria-hidden="true">{JOURNEY_ICON["cap"]}<i>01</i></span>
-        <p class="journey-date">2021 — 2024 / College</p>
-        <div class="journey-body"><h3>College, and the E-Cell.</h3>
-          <p>Computer science at Marri Laxman Reddy Institute of Technology, Hyderabad. I started the Entrepreneurship Cell with a few friends and was its Vice President: events, teams, sponsors. We won Best Entrepreneurship Idea in 2024.</p>
-          <figure class="college-journey-photo">
-            <a href="assets/img/karthikeya-college.jpg" target="_blank" rel="noopener" aria-label="Open full college group photo">
-              <picture>
-                <source type="image/webp" srcset="assets/img/karthikeya-college-640.webp 640w, assets/img/karthikeya-college.webp 1280w" sizes="(max-width:734px) 80vw, 650px">
-                <img src="assets/img/karthikeya-college.jpg" srcset="assets/img/karthikeya-college-640.jpg 640w, assets/img/karthikeya-college.jpg 1280w" sizes="(max-width:734px) 80vw, 650px" width="1280" height="853" alt="Karthikeya with fellow students in front of a Literary and Arts Club display during college" loading="lazy" decoding="async">
-              </picture>
-            </a>
-            <figcaption>With fellow students at college.</figcaption>
-          </figure>
+    # ── SECTION 3: WORK CARDS ──
+    p.append(f"""<section class="work-cards" id="work" aria-labelledby="work-cards-title">
+  <div class="work-cards__header">
+    <div>
+      <p class="work-cards__label">01 / The work</p>
+      <h2 class="work-cards__h2" id="work-cards-title">Four engagements.<br>Everything I built.</h2>
+    </div>
+    <a class="link" href="work.html">Full case studies &#8599;</a>
+  </div>
+  <div class="work-cards__grid">
+    <a class="wcard wcard--large" href="work/hilo-design.html" aria-label="Hilo Design case study">
+      <div class="wcard__img-wrap">
+        <picture>
+          <source type="image/avif" srcset="assets/img/hilo-system-1200.avif">
+          <source type="image/webp" srcset="assets/img/hilo-system-1200.webp">
+          <img class="wcard__img" src="assets/img/hilo-system-1200.jpg" alt="The Hilo Design custom tailoring management platform on screen" loading="lazy" decoding="async">
+        </picture>
+        <span class="wcard__badge">July 2024 &mdash; Present</span>
+      </div>
+      <div class="wcard__body">
+        <p class="wcard__kicker">Product &middot; Performance Marketing &middot; E-commerce</p>
+        <h3 class="wcard__title">Hilo Design &mdash; Where I started.</h3>
+        <p class="wcard__desc">Premium menswear, made to order. I wrote the PRDs for the 23-module CRM the business runs on, ran &#8377;1.05 Cr of Meta and Google ads, and launched the Raghukula sub-brand from zero.</p>
+        <div class="wcard__stats">
+          <div class="wcard__stat"><b>23</b><span>PRD modules by me</span></div>
+          <div class="wcard__stat"><b>&#8377;1.05 Cr</b><span>Media managed</span></div>
+          <div class="wcard__stat"><b>~&#8377;7 Cr</b><span>Brand revenue, 2 yrs</span></div>
+          <div class="wcard__stat"><b>19,405</b><span>Orders on the platform</span></div>
         </div>
-      </article>
-      <article class="journey-step" data-journey-step data-side="left">
-        <span class="journey-marker" aria-hidden="true">{JOURNEY_ICON["garment"]}<i>02</i></span>
-        <p class="journey-date">July 2024 / Hilo Design</p>
-        <div class="journey-body"><h3>Product intern<br>at Hilo Design.</h3>
-          <p>Joined as a product intern straight out of college. Mapped the messy custom tailoring chain (measurements, fabrics, cutting, tailoring stages, trials, delivery) into clear PRDs in Notion and Figma.</p>
-          <p>Trained the team in person to adopt the custom web app, aligned ad campaigns with the tele-calling team, and launched the Raghukula sub-brand for traditional Pattu menswear.</p>
+        <span class="wcard__link">Read the case study</span>
+      </div>
+    </a>
+    <a class="wcard" href="work/oramas.html" aria-label="Oramas case study">
+      <div class="wcard__img-wrap">
+        <picture>
+          <source type="image/avif" srcset="assets/img/oramas-team-500.avif">
+          <source type="image/webp" srcset="assets/img/oramas-team-500.webp">
+          <img class="wcard__img" src="assets/img/oramas-team-500.jpg" alt="Five Oramas team members in branded shirts at a brand activation site" loading="lazy" decoding="async">
+        </picture>
+        <span class="wcard__badge">Late 2024 &mdash; Present</span>
+      </div>
+      <div class="wcard__body">
+        <p class="wcard__kicker">Business Development &middot; Operations &middot; Hiring</p>
+        <h3 class="wcard__title">Oramas &mdash; The first hire.</h3>
+        <p class="wcard__desc">Tech and marketing agency. I joined as employee one, pitched founders daily, wrote the delivery process, and helped scale to 25+ people and &#8377;10L+ MRR.</p>
+        <div class="wcard__stats">
+          <div class="wcard__stat"><b>25+</b><span>Person team</span></div>
+          <div class="wcard__stat"><b>&#8377;10L+</b><span>MRR, from zero</span></div>
+          <div class="wcard__stat"><b>100+</b><span>Pitches made</span></div>
         </div>
-      </article>
-      <article class="journey-step journey-step--oramas" data-journey-step data-side="right">
-        <span class="journey-marker" aria-hidden="true">{JOURNEY_ICON["flag"]}<i>03</i></span>
-        <p class="journey-date">Late 2024 / Oramas</p>
-        <div class="journey-body"><h3>Oramas starts. I’m the first hire.</h3>
-          <p>The trust built at Hilo Design led the founder and me to start Oramas. As the first employee, I handled early operations and marketing, then shifted into pitching founders daily.</p>
-          <a class="link" href="#oramas">How I helped build it <span aria-hidden="true">↓</span></a>
+        <span class="wcard__link">Read the case study</span>
+      </div>
+    </a>
+    <a class="wcard" href="work/smile-guard.html" aria-label="Smile Guard case study">
+      <div class="wcard__img-wrap">
+        <div class="wcard__placeholder" data-initials="SG" style="background:color-mix(in srgb,#2BA89A 12%,var(--editorial-panel))" aria-hidden="true"></div>
+        <span class="wcard__badge">Nov 2025 &mdash; Mar 2026</span>
+      </div>
+      <div class="wcard__body">
+        <p class="wcard__kicker">Product &middot; UX Flows &middot; Pricing</p>
+        <h3 class="wcard__title">Smile Guard &mdash; AI dental platform.</h3>
+        <p class="wcard__desc">Scoped three surfaces (patient, doctor, admin), reworked the pricing model, and mapped the full E2E patient journey for an AI-powered dental triage startup.</p>
+        <div class="wcard__stats">
+          <div class="wcard__stat"><b>3</b><span>Surfaces scoped</span></div>
+          <div class="wcard__stat"><b>E2E</b><span>Patient journey mapped</span></div>
         </div>
-      </article>
-      <article class="journey-step" data-journey-step data-side="left">
-        <span class="journey-marker" aria-hidden="true">{JOURNEY_ICON["layers"]}<i>04</i></span>
-        <p class="journey-date">2025 — 2026 / Hilo and Oramas</p>
-        <div class="journey-body"><h3>Scale & Delivery.</h3>
-          <p>The Hilo custom platform runs the business daily across thousands of orders. At Oramas, scaled the team from day zero to 25+ people and twenty client brands, replacing spreadsheets with an agile Trello Kanban/Scrum delivery engine.</p>
-          <p>Also led client product consulting on Smile Guard (AI dental triage user flows) and Nilah Collective (B2B gifting growth).</p>
-          <a class="link" href="work.html">See the work <span aria-hidden="true">↗</span></a>
+        <span class="wcard__link">Read the case study</span>
+      </div>
+    </a>
+    <a class="wcard" href="work/nilah-collective.html" aria-label="Nilah Collective case study">
+      <div class="wcard__img-wrap">
+        <div class="wcard__placeholder" data-initials="NC" style="background:color-mix(in srgb,#8E6BD0 12%,var(--editorial-panel))" aria-hidden="true"></div>
+        <span class="wcard__badge">2024 &mdash; 2025</span>
+      </div>
+      <div class="wcard__body">
+        <p class="wcard__kicker">Growth &middot; Performance Marketing &middot; B2B</p>
+        <h3 class="wcard__title">Nilah Collective &mdash; B2B gifting.</h3>
+        <p class="wcard__desc">Looks D2C, earns B2B. Ran &#8377;3L of ads to find the corporate buyer who places orders worth 100x the retail customer. &#8377;1 Cr+ in orders followed.</p>
+        <div class="wcard__stats">
+          <div class="wcard__stat"><b>&#8377;3L</b><span>Ad budget</span></div>
+          <div class="wcard__stat"><b>&#8377;1 Cr+</b><span>In orders that followed</span></div>
         </div>
-      </article>
+        <span class="wcard__link">Read the case study</span>
+      </div>
+    </a>
+  </div>
+</section>""")
+
+    # ── SECTION 4: PROOF STRIP ──
+    p.append("""<section class="proof-strip" aria-label="Key results">
+  <div class="proof-strip__in">
+    <div class="proof-strip__quote">
+      <p>&#8220;From writing the first PRD to pitching the hundredth founder &#8212; two years of doing the work before it had a name.&#8221;</p>
+      <cite>Karthikeya Gadadhasu &middot; Hyderabad, India</cite>
+    </div>
+    <div class="proof-strip__metrics" role="list" aria-label="Headline results">
+      <div class="proof-strip__metric" role="listitem"><b>&#8377;7 Cr</b><span>Brand revenue, Hilo Design</span></div>
+      <div class="proof-strip__metric" role="listitem"><b>203M</b><span>Ad impressions managed</span></div>
+      <div class="proof-strip__metric" role="listitem"><b>25+</b><span>Person team at Oramas</span></div>
+      <div class="proof-strip__metric" role="listitem"><b>24+</b><span>Brands worked on</span></div>
     </div>
   </div>
 </section>""")
 
-    # 4. Work and Growth Angles showcases.
-    strength_icons = [
+    # ── SECTION 5: ABOUT ──
+    p.append(f"""<section class="home-about" id="about" aria-labelledby="about-title">
+  <div class="home-about__in">
+    <div class="home-about__img-stack" aria-hidden="true">
+      <div class="home-about__img-main">
+        <picture>
+          <source type="image/avif" srcset="assets/img/karthikeya-portrait-560.avif">
+          <source type="image/webp" srcset="assets/img/karthikeya-portrait-560.webp">
+          <img src="assets/img/karthikeya-portrait-560.jpg" alt="Karthikeya Gadadhasu" width="560" height="700" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="home-about__img-inset">
+        <picture>
+          <source type="image/avif" srcset="assets/img/karthikeya-award-500.avif">
+          <source type="image/webp" srcset="assets/img/karthikeya-award-500.webp">
+          <img src="assets/img/karthikeya-award-500.jpg" alt="Karthikeya receiving an award on stage" loading="lazy" decoding="async">
+        </picture>
+      </div>
+    </div>
+    <div class="home-about__copy">
+      <p class="home-about__label">02 / Background</p>
+      <h2 class="home-about__h2" id="about-title">Started in college.<br>Built in <em>the field.</em></h2>
+      <p class="home-about__body">CS grad who spent two years building the systems, running the ads, pitching the clients, and hiring the people &#8212; at a menswear brand and a marketing agency, both in Hyderabad.</p>
+      <p class="home-about__body">Not a generalist who does a bit of everything. A generalist who goes all the way into each thing.</p>
+      <ul class="home-about__timeline" aria-label="Career timeline">
+        <li class="home-about__tl-item">
+          <span class="home-about__tl-year">2021&ndash;2024</span>
+          <div><div class="home-about__tl-role">CS + E-Cell VP</div><div class="home-about__tl-where">MLRIT, Hyderabad</div></div>
+        </li>
+        <li class="home-about__tl-item">
+          <span class="home-about__tl-year">Jul 2024</span>
+          <div><div class="home-about__tl-role">Product Intern &rarr; Full-time</div><div class="home-about__tl-where">Hilo Design</div></div>
+        </li>
+        <li class="home-about__tl-item">
+          <span class="home-about__tl-year">Late 2024</span>
+          <div><div class="home-about__tl-role">First Employee</div><div class="home-about__tl-where">Oramas (25+ person team)</div></div>
+        </li>
+        <li class="home-about__tl-item">
+          <span class="home-about__tl-year">2025&ndash;2026</span>
+          <div><div class="home-about__tl-role">Product Consulting</div><div class="home-about__tl-where">Smile Guard &middot; Nilah Collective</div></div>
+        </li>
+      </ul>
+      <div class="actions">
+        <a class="btn" href="resume.html">View my r&eacute;sum&eacute; <span aria-hidden="true">&#8599;</span></a>
+        <a class="link" href="work.html">See the work</a>
+      </div>
+    </div>
+  </div>
+</section>""")
+
+    # ── SECTION 6: SKILLS ──
+    skill_icons = [
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m8 10V4m8 16v-7M2 20h20"/><path d="m3 7 6-4 6 6 6-4"/></svg>',
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M14 6h4v4M6 14v4h4M10 6h4m4 4v4M6 10v4m4 4h4"/></svg>',
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-10M15 5h6v6"/><path d="M3 21h18"/></svg>',
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m3 9v-2a6 6 0 0 0-2-4.5"/></svg>',
     ]
-    strengths = [
-        ("Founder alignment & BD", "Pitched founders daily across retail, healthcare and D2C brands.", "100+ pitches at Oramas"),
-        ("Custom tailoring workflows", "Mapped custom tailoring into PRDs in Notion and Figma for a custom web app.", "23-module CRM"),
-        ("Growth & sales alignment", "Ran Meta and Google ads tied directly to tele-calling appointment shows.", "₹1.05 Cr media run"),
-        ("Agile delivery & operations", "Replaced messy spreadsheets with a structured Trello Scrum/Kanban workflow.", "Scaled team to 25+"),
+    skills_data = [
+        ("01", "Product &amp; Systems", "PRDs, workflows, internal platform design, roadmapping, e-commerce (Shopify), AI-assisted products.", "23-module CRM built"),
+        ("02", "Growth &amp; Marketing", "Meta Ads and Google Ads, campaign calendars, conversion, lead generation and lead quality, content strategy.", "&#8377;1.05 Cr media run"),
+        ("03", "Business Dev", "Founder pitching, scoping, B2B account management, go-to-market, pricing and positioning.", "100+ pitches at Oramas"),
+        ("04", "Operations &amp; Team", "Hiring, onboarding, Scrum/Kanban delivery, SOP design, cross-functional coordination.", "Scaled team to 25+"),
     ]
-    p.append('<section class="section home-strengths" id="strengths" aria-labelledby="strengths-title">'
-             '<div class="wrap--wide"><div class="section-top"><div>'
-             '<p class="section-label">02 / What I do</p>'
-             '<h2 class="headline-sm" id="strengths-title">Four kinds of work, two years in.</h2>'
-             '</div><figure class="media-intro-photo">'
-             '<a href="assets/img/karthikeya-media.jpg" target="_blank" rel="noopener" aria-label="Open full photo of Karthikeya speaking to the media">'
-             '<picture><source type="image/webp" srcset="assets/img/karthikeya-media-400.webp 400w, assets/img/karthikeya-media.webp 727w" sizes="180px">'
-             '<img src="assets/img/karthikeya-media-400.jpg" width="727" height="1280" alt="Karthikeya speaking to reporters holding microphones" loading="lazy" decoding="async"></picture></a>'
-             '<figcaption>Speaking to the media.</figcaption></figure></div><div class="strength-grid">')
-    for icon, (title, body, metric) in zip(strength_icons, strengths):
-        p.append(f'<article class="strength-item"><span class="strength-icon" aria-hidden="true">{icon}</span>'
-                 f'<h3>{html.escape(title)}</h3><p>{html.escape(body)}</p>'
-                 f'<span class="strength-metric">{html.escape(metric)}</span></article>')
-    p.append('</div></div></section>')
+    skill_blocks = []
+    for icon, (num, title, body, metric) in zip(skill_icons, skills_data):
+        skill_blocks.append(
+            f'<div class="skill-block">' +
+            f'<div class="skill-block__icon" aria-hidden="true">{icon}</div>' +
+            f'<p class="skill-block__num">{num}</p>' +
+            f'<h3 class="skill-block__title">{title}</h3>' +
+            f'<p class="skill-block__body">{body}</p>' +
+            f'<div class="skill-block__metric">{html.escape(metric)}</div>' +
+            '</div>'
+        )
+    p.append(
+        '<section class="home-skills" id="skills" aria-labelledby="skills-title">' +
+        '<div class="home-skills__header">' +
+        '<p class="home-skills__label">03 / What I bring</p>' +
+        '<h2 class="home-skills__h2" id="skills-title">Four areas.<br>All the way in.</h2>' +
+        '</div>' +
+        f'<div class="home-skills__grid">{"".join(skill_blocks)}</div>' +
+        '</section>'
+    )
 
+    # ── SECTION 7: AGENCY STORY ──
     p.append(build_agency_story())
 
-    # 5. Each brand what I worked with — the contribution directory.
+    # ── SECTION 8: BRAND DIRECTORY ──
     p.append(build_contribution_directory())
 
-    # 6. An explicit end to the story, with real contact details.
-    p.append(f"""<section class="section home-contact flow-contact" id="contact" aria-labelledby="home-contact-title">
-  <div class="wrap--wide">
-    <div class="contact-copy">
-      <p class="section-label">05 / What’s next</p>
-      <h2 class="headline" id="home-contact-title">What I’m<br>looking for.</h2>
-      <p class="intro dim measure">A full-time role in a Founder’s Office, as Chief of Staff, or in Growth. Based in Hyderabad, open to remote.</p>
-      <div class="actions"><a class="btn" href="mailto:{MAIL}">Email me <span aria-hidden="true">↗</span></a><a class="link" href="resume.html">View my résumé</a></div>
+    # ── SECTION 9: CLOSE ──
+    p.append(f"""<section class="section" id="contact" aria-labelledby="home-contact-title">
+  <div class="home-close">
+    <div>
+      <p class="home-close__label">04 / What's next</p>
+      <h2 class="home-close__h2" id="home-contact-title">Looking for a<br>Founder's Office<br><em>or growth role.</em></h2>
+      <p class="home-close__sub">Full-time, Hyderabad or remote. I want to work with a founder or team where the work is real and the pace is fast.</p>
     </div>
-    <div class="contact-details">
-      <a class="contact-detail" href="mailto:{MAIL}"><span class="contact-detail-label">Email</span><span>{MAIL}</span><span class="contact-detail-arrow" aria-hidden="true">↗</span></a>
-      <a class="contact-detail" href="tel:{PHONE_HREF}"><span class="contact-detail-label">Phone</span><span>{PHONE}</span><span class="contact-detail-arrow" aria-hidden="true">↗</span></a>
-      <a class="contact-detail" href="{LINKEDIN}" rel="noopener"><span class="contact-detail-label">LinkedIn</span><span>Karthikeya Gadadhasu</span><span class="contact-detail-arrow" aria-hidden="true">↗</span></a>
+    <div class="home-close__details">
+      <a class="home-close__detail" href="mailto:{MAIL}">
+        <span class="home-close__dlabel">Email</span>
+        <span class="home-close__dvalue">{MAIL}</span>
+        <span class="home-close__darrow" aria-hidden="true">&#8599;</span>
+      </a>
+      <a class="home-close__detail" href="tel:{PHONE_HREF}">
+        <span class="home-close__dlabel">Phone</span>
+        <span class="home-close__dvalue">{PHONE}</span>
+        <span class="home-close__darrow" aria-hidden="true">&#8599;</span>
+      </a>
+      <a class="home-close__detail" href="{LINKEDIN}" rel="noopener">
+        <span class="home-close__dlabel">LinkedIn</span>
+        <span class="home-close__dvalue">Karthikeya Gadadhasu</span>
+        <span class="home-close__darrow" aria-hidden="true">&#8599;</span>
+      </a>
+      <a class="home-close__detail" href="resume.html">
+        <span class="home-close__dlabel">R&eacute;sum&eacute;</span>
+        <span class="home-close__dvalue">View or download PDF</span>
+        <span class="home-close__darrow" aria-hidden="true">&#8599;</span>
+      </a>
     </div>
   </div>
 </section>""")
+
     p.append("</main>")
     p.append(footer())
     p.append(tail(current="index.html"))
     return "\n".join(p)
-
 
 # ═══════════════════════════ WORK ════════════════════════════
 ENGAGEMENTS = [
