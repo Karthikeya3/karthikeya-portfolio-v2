@@ -248,16 +248,20 @@ def pic(stem, w, h, alt, depth=0, small=None, sizes=None, lazy=True):
     if small and sizes:
         def srcset(ext):
             return f'srcset="{base}-{small}.{ext} {small}w, {base}.{ext} {w}w" sizes="{sizes}"'
+        has_avif = ((OUT / f"assets/img/{stem}-{small}.avif").is_file()
+                    and (OUT / f"assets/img/{stem}.avif").is_file())
     else:
         def srcset(ext):
             return f'srcset="{base}.{ext}"'
+        has_avif = (OUT / f"assets/img/{stem}.avif").is_file()
     lazy_attr = ' loading="lazy"' if lazy else ""
     # the JPEG fallback gets the same responsive set, so a browser without
     # AVIF or WebP still downloads the small file on a small screen
     img_ss = (f' srcset="{base}-{small}.jpg {small}w, {base}.jpg {w}w" sizes="{sizes}"'
               if small and sizes else "")
+    avif_src = f'<source type="image/avif" {srcset("avif")}>' if has_avif else ""
     return ('<picture>'
-            f'<source type="image/avif" {srcset("avif")}>'
+            f'{avif_src}'
             f'<source type="image/webp" {srcset("webp")}>'
             f'<img src="{base}.jpg"{img_ss} width="{w}" height="{h}" alt="{html.escape(alt)}"'
             f'{lazy_attr} decoding="async"></picture>')
@@ -266,10 +270,11 @@ def pic(stem, w, h, alt, depth=0, small=None, sizes=None, lazy=True):
 def plates(items, depth=0):
     out = ['<div class="plates">']
     for stem, w, h, alt, cap in items:
+        cap_html = f"<figcaption>{html.escape(cap)}</figcaption>" if cap else ""
         out.append("<figure>"
                    + pic(stem, w, h, alt, depth=depth, small=500,
                          sizes="(max-width:734px) 92vw, (max-width:980px) 46vw, 300px")
-                   + f"<figcaption>{html.escape(cap)}</figcaption></figure>")
+                   + f"{cap_html}</figure>")
     out.append("</div>")
     return "".join(out)
 
@@ -502,9 +507,9 @@ PLATES = [
  ("oramas-team", 588, 618,
   "Five members of the Oramas team in branded shirts, on site at a brand activation",
   "The team, on site."),
- ("karthikeya-speaking", 760, 1140,
-  "Karthikeya standing to speak into a microphone at a BNI Hitech chapter meeting",
-  "Speaking at BNI Hitech."),
+ ("karthikeya-speaking", 372, 498,
+  "Karthikeya standing to speak into a microphone at a business meeting",
+  ""),
  ("karthikeya-award", 596, 856,
   "Karthikeya receiving an award on stage alongside two other people",
   "Picking up an award."),
@@ -562,11 +567,13 @@ def brand_id(name):
 
 
 def inline_story_photo(stem, w, h, alt, caption, sizes):
+    label = f"Open full photo: {html.escape(caption, quote=True)}" if caption else "Open full photo"
+    cap_html = f"<figcaption>{html.escape(caption)}</figcaption>" if caption else ""
     return (f'<figure class="inline-story-photo inline-story-photo--{stem}">'
             f'<a href="assets/img/{stem}.jpg" target="_blank" rel="noopener" '
-            f'aria-label="Open full photo: {html.escape(caption, quote=True)}">'
+            f'aria-label="{label}">'
             + pic(stem,w,h,alt,small=500,sizes=sizes)
-            + f'</a><figcaption>{html.escape(caption)}</figcaption></figure>')
+            + f'</a>{cap_html}</figure>')
 
 
 def build_brand_marquee(depth=0):
@@ -625,7 +632,7 @@ def build_agency_story():
         photo_class = " agency-diagram--photo" if i == 0 else ""
         out.append(f'<article class="agency-panel" id="agency-stage-{i}" data-brand-panel aria-labelledby="agency-title-{i}"><div class="agency-diagram{photo_class}">')
         if i == 0:
-            out.append(inline_story_photo("karthikeya-speaking",760,1140,"Karthikeya speaking at a BNI Hitech gathering","Speaking at BNI Hitech.","(max-width:734px) 70vw, 220px"))
+            out.append(inline_story_photo("karthikeya-speaking",372,498,"Karthikeya speaking into a microphone at a business meeting","","(max-width:734px) 70vw, 220px"))
         out.append(f'<div class="agency-diagram-content"><p class="eyebrow">{category}</p><ol class="agency-nodes">')
         for j,node in enumerate(nodes):
             out.append(f'<li><span class="node-index">0{j+1}</span><strong>{node}</strong></li>')
@@ -760,8 +767,11 @@ def build_home():
       </div>
     </a>
     <a class="wcard" href="work/smile-guard.html" aria-label="Smile Guard case study">
-      <div class="wcard__img-wrap">
-        <div class="wcard__placeholder" data-initials="SG" style="background:color-mix(in srgb,#2BA89A 12%,var(--editorial-panel))" aria-hidden="true"></div>
+      <div class="wcard__img-wrap" style="background:#09a774">
+        <picture>
+          <source type="image/webp" srcset="assets/img/smile-guard-card.webp">
+          <img class="wcard__img wcard__img--contain" src="assets/img/smile-guard-card.png" width="240" height="120" alt="Smile Guard — Every Smile Counts" loading="lazy" decoding="async">
+        </picture>
         <span class="wcard__badge">Nov 2025 &mdash; Mar 2026</span>
       </div>
       <div class="wcard__body">
@@ -777,7 +787,7 @@ def build_home():
     </a>
     <a class="wcard" href="work/nilah-collective.html" aria-label="Nilah Collective case study">
       <div class="wcard__img-wrap">
-        <div class="wcard__placeholder" data-initials="NC" style="background:color-mix(in srgb,#8E6BD0 12%,var(--editorial-panel))" aria-hidden="true"></div>
+        <img class="wcard__img" src="assets/img/nilah-collective.avif" width="1400" height="933" alt="Nilah Collective custom corporate gifting" loading="lazy" decoding="async">
         <span class="wcard__badge">2024 &mdash; 2025</span>
       </div>
       <div class="wcard__body">
@@ -887,8 +897,15 @@ def build_home():
     p.append(
         '<section class="home-skills" id="skills" aria-labelledby="skills-title">' +
         '<div class="home-skills__header">' +
+        '<div>' +
         '<p class="home-skills__label">03 / What I bring</p>' +
         '<h2 class="home-skills__h2" id="skills-title">Four areas.<br>All the way in.</h2>' +
+        '</div>' +
+        '<figure class="media-intro-photo">' +
+        '<a href="assets/img/karthikeya-media.jpg" target="_blank" rel="noopener" aria-label="Open full photo of Karthikeya speaking to the media">' +
+        '<picture><source type="image/webp" srcset="assets/img/karthikeya-media-400.webp 400w, assets/img/karthikeya-media.webp 727w" sizes="170px">' +
+        '<img src="assets/img/karthikeya-media-400.jpg" width="727" height="1280" alt="Karthikeya speaking to reporters holding microphones" loading="lazy" decoding="async"></picture></a>' +
+        '<figcaption>Speaking to the media.</figcaption></figure>' +
         '</div>' +
         f'<div class="home-skills__grid">{"".join(skill_blocks)}</div>' +
         '</section>'
