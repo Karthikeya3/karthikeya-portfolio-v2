@@ -2789,6 +2789,26 @@
       object-fit: contain;
       padding: 24px 28px;
     }
+    .wcard__img--top {
+      object-position: center top;
+    }
+    .wcard__img--topleft {
+      object-position: left top;
+    }
+    .wcard__meta-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .wcard__meta-row .wcard__kicker { margin-bottom: 0; }
+    .wcard__date {
+      font-size: 10px; font-weight: 600; letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 3px 9px; border-radius: 999px;
+      background: var(--bg-alt); color: var(--label-2);
+      border: 1px solid var(--separator);
+      white-space: nowrap;
+    }
     .wcard:hover .wcard__img {
       transform: scale(1.03);
     }

@@ -727,12 +727,14 @@ def build_home():
         <picture>
           <source type="image/avif" srcset="assets/img/hilo-system-1200.avif">
           <source type="image/webp" srcset="assets/img/hilo-system-1200.webp">
-          <img class="wcard__img" src="assets/img/hilo-system-1200.jpg" alt="The Hilo Design custom tailoring management platform on screen" loading="lazy" decoding="async">
+          <img class="wcard__img wcard__img--topleft" src="assets/img/hilo-system-1200.jpg" alt="The Hilo Design custom tailoring management platform on screen" loading="lazy" decoding="async">
         </picture>
-        <span class="wcard__badge">July 2024 &mdash; Present</span>
       </div>
       <div class="wcard__body">
-        <p class="wcard__kicker">Product &middot; Performance Marketing &middot; E-commerce</p>
+        <div class="wcard__meta-row">
+          <p class="wcard__kicker">Product &middot; Performance Marketing &middot; E-commerce</p>
+          <span class="wcard__date">July 2024 &mdash; Present</span>
+        </div>
         <h3 class="wcard__title">Hilo Design &mdash; Where I started.</h3>
         <p class="wcard__desc">Premium menswear, made to order. I wrote the PRDs for the 23-module CRM the business runs on, ran &#8377;1.05 Cr of Meta and Google ads, and launched the Raghukula sub-brand from zero.</p>
         <div class="wcard__stats">
@@ -749,12 +751,14 @@ def build_home():
         <picture>
           <source type="image/avif" srcset="assets/img/oramas-team-500.avif">
           <source type="image/webp" srcset="assets/img/oramas-team-500.webp">
-          <img class="wcard__img" src="assets/img/oramas-team-500.jpg" alt="Five Oramas team members in branded shirts at a brand activation site" loading="lazy" decoding="async">
+          <img class="wcard__img wcard__img--top" src="assets/img/oramas-team-500.jpg" alt="Five Oramas team members in branded shirts at a brand activation site" loading="lazy" decoding="async">
         </picture>
-        <span class="wcard__badge">Late 2024 &mdash; Present</span>
       </div>
       <div class="wcard__body">
-        <p class="wcard__kicker">Business Development &middot; Operations &middot; Hiring</p>
+        <div class="wcard__meta-row">
+          <p class="wcard__kicker">Business Development &middot; Operations &middot; Hiring</p>
+          <span class="wcard__date">Late 2024 &mdash; Present</span>
+        </div>
         <h3 class="wcard__title">Oramas &mdash; The first hire.</h3>
         <p class="wcard__desc">Tech and marketing agency. I joined as employee one, pitched founders daily, wrote the delivery process, and helped scale to 25+ people and &#8377;10L+ MRR.</p>
         <div class="wcard__stats">
@@ -771,10 +775,12 @@ def build_home():
           <source type="image/webp" srcset="assets/img/smile-guard-card.webp">
           <img class="wcard__img wcard__img--contain" src="assets/img/smile-guard-card.png" width="240" height="120" alt="Smile Guard — Every Smile Counts" loading="lazy" decoding="async">
         </picture>
-        <span class="wcard__badge">Nov 2025 &mdash; Mar 2026</span>
       </div>
       <div class="wcard__body">
-        <p class="wcard__kicker">Product &middot; UX Flows &middot; Pricing</p>
+        <div class="wcard__meta-row">
+          <p class="wcard__kicker">Product &middot; UX Flows &middot; Pricing</p>
+          <span class="wcard__date">Nov 2025 &mdash; Mar 2026</span>
+        </div>
         <h3 class="wcard__title">Smile Guard &mdash; AI dental platform.</h3>
         <p class="wcard__desc">Scoped three surfaces (patient, doctor, admin), reworked the pricing model, and mapped the full E2E patient journey for an AI-powered dental triage startup.</p>
         <div class="wcard__stats">
@@ -787,10 +793,12 @@ def build_home():
     <a class="wcard" href="work/nilah-collective.html" aria-label="Nilah Collective case study">
       <div class="wcard__img-wrap">
         <img class="wcard__img" src="assets/img/nilah-collective.avif" width="1400" height="933" alt="Nilah Collective custom corporate gifting" loading="lazy" decoding="async">
-        <span class="wcard__badge">2024 &mdash; 2025</span>
       </div>
       <div class="wcard__body">
-        <p class="wcard__kicker">Growth &middot; Performance Marketing &middot; B2B</p>
+        <div class="wcard__meta-row">
+          <p class="wcard__kicker">Growth &middot; Performance Marketing &middot; B2B</p>
+          <span class="wcard__date">2024 &mdash; 2025</span>
+        </div>
         <h3 class="wcard__title">Nilah Collective &mdash; B2B gifting.</h3>
         <p class="wcard__desc">Looks D2C, earns B2B. Ran &#8377;3L of ads to find the corporate buyer who places orders worth 100x the retail customer. &#8377;1 Cr+ in orders followed.</p>
         <div class="wcard__stats">
