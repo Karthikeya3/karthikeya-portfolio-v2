@@ -287,7 +287,6 @@ def shot(depth=0):
          "The platform's task view, grouped by department. Client task details are redacted.",
          depth=depth, small=1200, sizes="(max-width:980px) 100vw, 932px")}
   </div>
-  <figcaption>A live screen. Task names, owners and dates are redacted.</figcaption>
 </figure>"""
 
 
@@ -506,13 +505,13 @@ def role_ring():
 PLATES = [
  ("oramas-team", 588, 618,
   "Five members of the Oramas team in branded shirts, on site at a brand activation",
-  "The team, on site."),
+  ""),
  ("karthikeya-speaking", 372, 498,
   "Karthikeya standing to speak into a microphone at a business meeting",
   ""),
  ("karthikeya-award", 596, 856,
   "Karthikeya receiving an award on stage alongside two other people",
-  "Picking up an award."),
+  ""),
 ]
 
 
@@ -622,7 +621,7 @@ def build_agency_story():
   <div class="agency-intro"><div><p class="eyebrow">From the first employee onward</p>
   <p>It started as the two founders and me. I pitched, then did the delivery for what we won, then wrote down how we did it so other people could. As Oramas grew into tech and marketing work, my part was business development, the delivery process and hiring.</p>
   <p class="agency-instruction">Explore the three parts of that work below.</p></div>
-  <figure>{pic("oramas-team",588,618,"The Oramas team on site at a brand activation",small=500,sizes="(max-width:734px) 90vw, 320px")}<figcaption>The team, on site.</figcaption></figure></div>
+  <figure>{pic("oramas-team",588,618,"The Oramas team on site at a brand activation",small=500,sizes="(max-width:734px) 90vw, 320px")}</figure></div>
   <div class="agency-explorer" data-brand-explorer>
   <div class="agency-stages" data-brand-options hidden aria-label="Explore how Oramas developed">"""]
     for i, (title, *_rest) in enumerate(stages):
@@ -639,7 +638,7 @@ def build_agency_story():
         out.append(f'</ol><div class="agency-proof"><b>{metric}</b><span>{label}</span></div></div></div><div class="agency-detail"><p class="eyebrow">What I worked on / 0{i+1}</p><h3 id="agency-title-{i}">{heading}</h3><p>{body}</p><ul>')
         out.extend(f'<li>{action}</li>' for action in actions)
         out.append('</ul></div></article>')
-    out.append('</div></div><div class="agency-closing"><div class="agency-outcomes"><p>Where the company grew to</p>'+highlights([("25+","Person team"),("₹10L+","Monthly recurring revenue"),("100+","Pitches made"),("20+","Accounts managed")])+'</div>' + inline_story_photo("karthikeya-award",596,856,"Karthikeya on stage with two people at an award presentation","At an award presentation.","(max-width:734px) 52vw, 200px") + '</div><p class="agency-note">Company-level figures; delivered with the founders and team. The stages describe my work, rather than attributing these results to one activity.</p></div></section>')
+    out.append('</div></div><div class="agency-closing"><div class="agency-outcomes"><p>Where the company grew to</p>'+highlights([("25+","Person team"),("₹10L+","Monthly recurring revenue"),("100+","Pitches made"),("20+","Accounts managed")])+'</div>' + inline_story_photo("karthikeya-award",596,856,"Karthikeya on stage with two people at an award presentation","","(max-width:734px) 52vw, 200px") + '</div><p class="agency-note">Company-level figures; delivered with the founders and team. The stages describe my work, rather than attributing these results to one activity.</p></div></section>')
     return "\n".join(out)
 
 
@@ -905,7 +904,7 @@ def build_home():
         '<a href="assets/img/karthikeya-media.jpg" target="_blank" rel="noopener" aria-label="Open full photo of Karthikeya speaking to the media">' +
         '<picture><source type="image/webp" srcset="assets/img/karthikeya-media-400.webp 400w, assets/img/karthikeya-media.webp 727w" sizes="170px">' +
         '<img src="assets/img/karthikeya-media-400.jpg" width="727" height="1280" alt="Karthikeya speaking to reporters holding microphones" loading="lazy" decoding="async"></picture></a>' +
-        '<figcaption>Speaking to the media.</figcaption></figure>' +
+        '</figure>' +
         '</div>' +
         f'<div class="home-skills__grid">{"".join(skill_blocks)}</div>' +
         '</section>'
@@ -1645,13 +1644,13 @@ def build_case(slug, c):
                  + pic("oramas-team", 588, 618,
                        "Five members of the Oramas team in branded shirts, on site at a brand activation",
                        depth=1, lazy=False)
-                 + '<figcaption>The Oramas team, on site.</figcaption></figure>')
+                 + '</figure>')
     elif slug == "hilo-design":
         p.append('<figure class="case-cover case-cover--hilo wrap--wide">'
                  + pic("hilo-system", 1800, 1125,
                        "The platform's task view, grouped by department. Client task details are redacted.",
                        depth=1, small=1200, sizes="(max-width:980px) 94vw, 1200px", lazy=False)
-                 + '<figcaption>A live screen. Task names, owners and dates are redacted.</figcaption></figure>')
+                 + '</figure>')
 
     p.append('<section class="section section--alt"><div class="wrap">'
              + highlights(c["out"]) + "</div></section>")
